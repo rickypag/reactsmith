@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { planElementUpdate } from '../../../shared/elements/update.js';
 import { IssueError } from '../../../shared/issues.js';
 import { DRY_RUN, MESSAGE, PROPS, TEXT } from '../../../shared/options.js';
@@ -21,7 +22,7 @@ export const elementUpdateCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let updated;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       updated = await planElementUpdate(changes, config, { target: args.target, text: options.text, message: options.message, props: options.props, removeProps: options.removeProps });
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { planLayoutCreate, ROOT_LAYOUT } from '../../../shared/layouts/create.js';
 import { DRY_RUN, FEATURE } from '../../../shared/options.js';
@@ -22,7 +23,7 @@ export const layoutCreateCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let created;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       created = await planLayoutCreate(changes, config, { name: args.name, feature: options.feature, topbar: options.topbar, sidebar: options.sidebar });
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

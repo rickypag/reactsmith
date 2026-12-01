@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { constantOwner, planConstantUpdate } from '../../../shared/constants/plan.js';
 import { IssueError } from '../../../shared/issues.js';
 import { APP, COMPONENT, DRY_RUN, FEATURE, VALUE, VALUE_FILE, VALUE_TYPE } from '../../../shared/options.js';
@@ -24,7 +25,7 @@ export const constantUpdateCommand = defineCommand({
     let updated;
     try {
       const owner = constantOwner(options);
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       updated = await planConstantUpdate(changes, config, owner, args.name, { value: options.value, file: options.file, type: options.type });
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

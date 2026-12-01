@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { planElementRemove } from '../../../shared/elements/remove.js';
 import { IssueError } from '../../../shared/issues.js';
 import { DRY_RUN } from '../../../shared/options.js';
@@ -18,7 +19,7 @@ export const elementRemoveCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let removed;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       removed = await planElementRemove(changes, config, args.target, options.keepChildren);
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

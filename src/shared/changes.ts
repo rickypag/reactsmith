@@ -1,7 +1,7 @@
-import { mkdir, readdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ChangeAction } from '../core/result.js';
-import { toRelative } from './files.js';
+import { readOptional, toRelative } from './files.js';
 
 export type { ChangeAction, ChangeType } from '../core/result.js';
 
@@ -9,15 +9,6 @@ export type { ChangeAction, ChangeType } from '../core/result.js';
 export interface FileMove {
   from: string;
   to: string;
-}
-
-async function readOptional(file: string): Promise<string | undefined> {
-  try {
-    return await readFile(file, 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
-    throw error;
-  }
 }
 
 /** Removes `dir` and its subfolders if they contain no files. */

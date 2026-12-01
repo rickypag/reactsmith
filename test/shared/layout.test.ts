@@ -1,7 +1,7 @@
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { validateConfig } from '../../src/shared/config/validate.js';
+import { resolveConfig } from '../resolve-config.js';
 import { createLayoutClassifier } from '../../src/shared/layout/classify.js';
 
 const root = path.resolve('/project');
@@ -9,7 +9,7 @@ const file = path.join(root, 'src/features/docs/components/Sidebar/Sidebar.tsx')
 
 /** The JSX tags in `text` that are layout components, in order. */
 function layoutTags(text: string, layoutComponents?: Record<string, string[]>): string[] {
-  const { config } = validateConfig(layoutComponents ? { layoutComponents } : {});
+  const { config } = resolveConfig(layoutComponents ? { layoutComponents } : {});
   const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const isLayout = createLayoutClassifier(sourceFile, file, root, config!);
   const tags: string[] = [];

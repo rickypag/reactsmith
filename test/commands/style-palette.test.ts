@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { stylePaletteCommand } from '../../src/commands/style/palette/command.js';
 import { ChangeSet } from '../../src/shared/changes.js';
-import { loadConfig } from '../../src/shared/config/load.js';
+import { assertValidConfig } from '../../src/shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../src/shared/config/read/read-config.js';
 import { checkStructure } from '../../src/shared/structure/check.js';
 import { DEFAULT_PALETTE, onColor, paletteContent, parseColor, readPalette } from '../../src/shared/styles/palette.js';
 import { colorsIssues, parseColors, planColors, tokenPath } from '../../src/shared/tokens/colors.js';
@@ -240,7 +241,7 @@ describe('style palette: moving an old palette.css', () => {
     expect((await setPalette({ primary: '#4318ff', force: true }, edited)).result.ok).toBe(true);
 
     const changes = new ChangeSet(refused.root);
-    await planColors(changes, (await loadConfig(refused.root)).config!);
+    await planColors(changes, assertValidConfig(await readConfig(refused.root)));
     expect(changes.actions).toEqual([{ type: 'skip', path: legacyPath, message: 'palette changed by hand, kept' }]);
   });
 });

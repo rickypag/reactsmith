@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { planElementInsert } from '../../../shared/elements/insert.js';
 import { IssueError } from '../../../shared/issues.js';
 import { parseGap, parsePadding, type RootStyle } from '../../../shared/styles/layout.js';
@@ -63,7 +64,7 @@ export const elementInsertCommand = defineCommand({
       if (options.around !== undefined && options.position !== undefined) throw conflict('--position and --around cannot be used together.', 'The new element takes the place of what it wraps.');
       if (options.through !== undefined && options.around === undefined) throw conflict('--through needs --around.', 'E.g. --around <first> --through <last> wraps the siblings from first to last.');
 
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       inserted = await planElementInsert(changes, config, {
         tag: args.name,
         target: (options.into ?? options.around)!,

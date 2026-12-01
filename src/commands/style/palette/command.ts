@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { planTokenImports } from '../../../shared/styles/global.js';
 import { onColor, PALETTE_ROLES, parseColor, type PaletteRole } from '../../../shared/styles/palette.js';
@@ -53,7 +54,7 @@ export const stylePaletteCommand = defineCommand({
         if (light === undefined && dark === undefined) return [];
         return [{ role, light: light === undefined ? undefined : parseColor(light, `--${role}`), dark: dark === undefined ? undefined : parseColor(dark, `--${role}-dark`) }];
       });
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       const usages = options.remove ? await tokenUsages(COLORS, (fileRel) => changes.read(fileRel), cwd, config) : new Map<string, string[]>();
       const { edit: setAndRemoveEdit } = setAndRemove(COLORS, options, usages);
       const edit = (colors: Tokens): string[] => {

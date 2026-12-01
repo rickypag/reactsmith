@@ -6,7 +6,7 @@ import { projectComponents } from '../components/registry.js';
 import { componentScope, type ComponentOwner } from '../components/scope.js';
 import { planBarrelExports } from '../code/barrel.js';
 import { CONFIG_FILE, HTML_SOURCE, NEXT_APP_FOLDER, STYLE_FILE_SUFFIXES, TOOL_NAME } from '../config/defaults.js';
-import { isNext } from '../framework/detect.js';
+import { isNext } from '../framework/is-next.js';
 import type { ResolvedConfig } from '../config/types.js';
 import { relativeImport } from '../imports/specifiers.js';
 import type { Padding } from '../styles/layout.js';

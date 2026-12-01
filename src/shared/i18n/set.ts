@@ -1,5 +1,5 @@
 import type { ChangeSet } from '../changes.js';
-import { LOCALE } from '../config/validate.js';
+import { LOCALE } from '../config/validate/project/i18n.js';
 import type { ResolvedConfig } from '../config/types.js';
 import { IssueError } from '../issues.js';
 import { allMessages, keyPath, listLocales, messagesFile, readMessages, requireI18n, serializeMessages, type Messages } from './messages.js';

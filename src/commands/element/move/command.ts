@@ -1,7 +1,8 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
 import { planElementMove } from '../../../shared/elements/move.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { DRY_RUN, INTO_REQUIRED, POSITION, THROUGH } from '../../../shared/options.js';
 
@@ -20,7 +21,7 @@ export const elementMoveCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let moved;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       moved = await planElementMove(changes, config, { target: args.target, into: options.into, position: options.position ?? 'inside', through: options.through });
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

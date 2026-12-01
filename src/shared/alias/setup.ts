@@ -2,7 +2,7 @@ import type { ChangeSet } from '../changes.js';
 import { CONFIG_FILE } from '../config/defaults.js';
 import type { ResolvedConfig } from '../config/types.js';
 import { dependencyMajor } from '../dependencies.js';
-import { isNext } from '../framework/detect.js';
+import { isNext } from '../framework/is-next.js';
 import { addPathAlias, TSCONFIG_FILES } from './tsconfig.js';
 import { addViteAlias, VITE_CONFIG_FILES } from './vite.js';
 

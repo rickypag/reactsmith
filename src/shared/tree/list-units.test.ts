@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../../../test/helpers.js';
-import { loadConfig } from '../config/load.js';
+import { assertValidConfig } from '../config/validate/assert-valid-config.js';
+import { readConfig } from '../config/read/read-config.js';
 import { listUnits } from './list-units.js';
 
 async function unitsOf(tree: Record<string, string>, config: Record<string, unknown> = {}) {
   const root = await createProject(tree, { appFiles: 'app', ...config });
-  const { config: resolved } = await loadConfig(root);
-  return (await listUnits(root, resolved!)).map((unit) => `${unit.kind} ${unit.folderRel} ${JSON.stringify(unit.owner)}`);
+  const resolved = assertValidConfig(await readConfig(root));
+  return (await listUnits(root, resolved)).map((unit) => `${unit.kind} ${unit.folderRel} ${JSON.stringify(unit.owner)}`);
 }
 
 describe('tree: listUnits', () => {

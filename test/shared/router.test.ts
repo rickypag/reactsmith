@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dependencyMajor, detectPackageManager, installCommand } from '../../src/shared/dependencies.js';
-import { detectRouter } from '../../src/shared/router/detect.js';
 import { createProject } from '../helpers.js';
 
 function project(deps: Record<string, string>, devDeps: Record<string, string> = {}, installed: Record<string, string> = {}) {
@@ -27,20 +26,6 @@ describe('dependencyMajor', () => {
 
   it('returns undefined for a range without a version', async () => {
     expect(await dependencyMajor(await project({ vite: 'latest' }), 'vite')).toBeUndefined();
-  });
-});
-
-describe('detectRouter', () => {
-  it('finds React Router 7', async () => {
-    expect(await detectRouter(await project({ 'react-router': '^7.9.0' }))).toEqual({
-      status: 'found',
-      router: { library: 'react-router', version: 7, mode: 'data' },
-    });
-  });
-
-  it('reports missing and unsupported versions', async () => {
-    expect(await detectRouter(await project({ react: '^19.0.0' }))).toEqual({ status: 'missing' });
-    expect(await detectRouter(await project({ 'react-router-dom': '^6.0.0' }))).toMatchObject({ status: 'unsupported' });
   });
 });
 

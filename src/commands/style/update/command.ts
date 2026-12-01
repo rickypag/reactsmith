@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { parseCss, parseStyleObject, STYLE_STATES, type StyleInput } from '../../../shared/styles/declarations.js';
 import { parseGap, parsePadding } from '../../../shared/styles/layout.js';
@@ -75,7 +76,7 @@ export const styleUpdateCommand = defineCommand({
       if (options.object !== undefined) input = parseStyleObject(options.object);
       if (options.objectFile !== undefined) input = parseStyleObject(await readInputFile(cwd, options.objectFile));
 
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       updated = await planStyleUpdate(changes, config, {
         target: args.target,
         name: options.name,

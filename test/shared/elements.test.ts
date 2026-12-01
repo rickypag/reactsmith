@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { idCommand } from '../../src/commands/id/command.js';
-import { validateConfig } from '../../src/shared/config/validate.js';
+import { resolveConfig } from '../resolve-config.js';
 import { resolveTarget } from '../../src/shared/elements/ids.js';
 import { allNodes } from '../../src/shared/elements/tree.js';
 import type { IssueError } from '../../src/shared/issues.js';
@@ -34,7 +34,7 @@ const SIDEBAR = [
   '};', // 22
 ].join('\n');
 
-const config = validateConfig({}).config!;
+const config = resolveConfig({}).config!;
 
 async function target(value: string, text = SIDEBAR) {
   const root = await createProject({ [file]: text, 'package.json': '{}' });
@@ -124,7 +124,7 @@ describe('resolveTarget', () => {
 
 describe('id command', () => {
   it('prints the id and returns it with the element for agents', async () => {
-    const root = await createProject({ [file]: SIDEBAR });
+    const root = await createProject({ [file]: SIDEBAR }, {});
     const result = await idCommand.run({ cwd: root, args: { target: `${file}:10` }, options: {} });
     expect(result).toEqual({
       ok: true,

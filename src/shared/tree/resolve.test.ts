@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { validateConfig } from '../config/validate.js';
+import { resolveConfig } from '../../../test/resolve-config.js';
 import type { FolderTree } from './types.js';
 
 function treeOf(raw: Record<string, unknown> = {}): FolderTree {
-  const { config, issues } = validateConfig(raw);
+  const { config, issues } = resolveConfig(raw);
   if (!config) throw new Error(issues.map((issue) => issue.message).join(' '));
   return config.tree;
 }

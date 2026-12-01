@@ -101,6 +101,7 @@ export async function runCli({ argv, commands, createIO, readStdin = processStdi
       options: args.options as never,
       confirm: io.confirm,
       ask: io.ask,
+      select: io.select,
       readStdin,
     }),
   );

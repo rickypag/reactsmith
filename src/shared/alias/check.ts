@@ -2,7 +2,7 @@ import { ChangeSet } from '../changes.js';
 import { CONFIG_FILE, TOOL_NAME } from '../config/defaults.js';
 import type { ResolvedConfig } from '../config/types.js';
 import { dependencyMajor } from '../dependencies.js';
-import { isNext } from '../framework/detect.js';
+import { isNext } from '../framework/is-next.js';
 import type { Issue } from '../issues.js';
 import { readFirst } from './setup.js';
 import { addPathAlias, TSCONFIG_FILES } from './tsconfig.js';

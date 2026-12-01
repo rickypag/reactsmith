@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises';
 import type { ChangeSet } from '../changes.js';
 import type { ResolvedConfig } from '../config/types.js';
-import { isNext } from '../framework/detect.js';
+import { isNext } from '../framework/is-next.js';
 import { IssueError } from '../issues.js';
 import { toPascalCase, toTitle } from '../naming.js';
 import { DEFAULT_LAYOUT, rootStyleFile } from '../styles/layout.js';

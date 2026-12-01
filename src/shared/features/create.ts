@@ -2,7 +2,7 @@ import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { ChangeSet } from '../changes.js';
 import type { ResolvedConfig } from '../config/types.js';
-import { isNext } from '../framework/detect.js';
+import { isNext } from '../framework/is-next.js';
 import { relativeImport } from '../imports/specifiers.js';
 import { IssueError } from '../issues.js';
 import { matchesNaming, toCamelCase, toNaming } from '../naming.js';

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { loadConfig } from '../src/shared/config/load.js';
+import { assertValidConfig } from '../src/shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../src/shared/config/read/read-config.js';
 import type { Issue } from '../src/shared/issues.js';
 import type { Rule, RuleExample } from '../src/shared/structure/rules/types.js';
 import { createProject } from './helpers.js';
@@ -7,9 +8,8 @@ import { createProject } from './helpers.js';
 /** Runs one rule on a temporary project made of `tree`, with `config` as its config file. */
 export async function runRule(rule: Rule, tree: Record<string, string>, config: Record<string, unknown> = {}): Promise<Issue[]> {
   const root = await createProject(tree, config);
-  const { config: resolved, issues } = await loadConfig(root);
-  if (!resolved) throw new Error(`Invalid config: ${issues.map((issue) => issue.message).join(' ')}`);
-  return rule(root, resolved);
+
+  return rule(root, assertValidConfig(await readConfig(root)));
 }
 
 /** "severity code path" for each issue, the shape of RuleExample.issues. */

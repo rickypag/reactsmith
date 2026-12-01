@@ -1,5 +1,6 @@
 import { defineCommand } from '../../core/command.js';
-import { requireConfig } from '../../shared/config/load.js';
+import { assertValidConfig } from '../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../shared/config/read/read-config.js';
 import { resolveTarget } from '../../shared/elements/ids.js';
 import { IssueError } from '../../shared/issues.js';
 
@@ -11,7 +12,7 @@ export const idCommand = defineCommand({
 
   async run({ cwd, args }) {
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       const { id, file, element } = await resolveTarget(cwd, config, args.target);
       return {
         ok: true,

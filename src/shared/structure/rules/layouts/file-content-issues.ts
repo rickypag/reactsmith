@@ -1,6 +1,6 @@
 import ts from 'typescript';
 import type { ResolvedConfig } from '../../../config/types.js';
-import { isNext } from '../../../framework/detect.js';
+import { isNext } from '../../../framework/is-next.js';
 import type { Issue } from '../../../issues.js';
 import type { TreeUnit } from '../../../tree/types.js';
 import { componentFileProblems } from '../../component-file.js';

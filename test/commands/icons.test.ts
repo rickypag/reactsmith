@@ -106,7 +106,7 @@ describe('icons with element insert', () => {
 
 describe('icons in init and check', () => {
   it('records lucide-react when it is installed', async () => {
-    const root = await createProject({ ...VITE_PROJECT, 'package.json': JSON.stringify({ name: 'app', dependencies: { 'lucide-react': '^0.460.0' } }) });
+    const root = await createProject({ ...VITE_PROJECT, 'package.json': JSON.stringify({ name: 'app', dependencies: { 'lucide-react': '^0.460.0' }, devDependencies: { vite: '^7.0.0' } }) });
     await runInit(root, { appFiles: 'root' });
     expect(JSON.parse(await read(root, CONFIG_FILE)).icons).toEqual({ library: 'lucide-react' });
   });

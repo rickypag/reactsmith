@@ -1,6 +1,7 @@
 import { defineCommand } from '../../core/command.js';
 import { ChangeSet } from '../../shared/changes.js';
-import { requireConfig } from '../../shared/config/load.js';
+import { assertValidConfig } from '../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../shared/config/read/read-config.js';
 import { IssueError } from '../../shared/issues.js';
 import { planTokenImports } from '../../shared/styles/global.js';
 import { planTokens, setAndRemove, tokenUsages, type TokenKind } from '../../shared/tokens/engine.js';
@@ -31,7 +32,7 @@ export function tokenCommand(kind: TokenKind, what: string, example: string, lab
       const changes = new ChangeSet(cwd);
       let changed: string[];
       try {
-        const config = await requireConfig(cwd);
+        const config = assertValidConfig(await readConfig(cwd));
         const usages = options.remove ? await tokenUsages(kind, (fileRel) => changes.read(fileRel), cwd, config) : new Map<string, string[]>();
         const { edit } = setAndRemove(kind, options, usages);
         changed = await planTokens(changes, config, kind, edit);

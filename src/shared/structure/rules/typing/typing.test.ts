@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../../../../../test/helpers.js';
 import { testExamples } from '../../../../../test/rules.js';
-import { requireConfig } from '../../../config/load.js';
+import { assertValidConfig } from '../../../config/validate/assert-valid-config.js';
+import { readConfig } from '../../../config/read/read-config.js';
 import { codes, examples } from './examples.js';
 import { checkTyping } from './typing.js';
 
@@ -19,7 +20,7 @@ describe('typing: props types', () => {
 
   async function issues(extra: Record<string, string>) {
     const root = await createProject({ ...tree, ...extra }, { appFiles: 'app' });
-    const config = await requireConfig(root);
+    const config = assertValidConfig(await readConfig(root));
     return (await checkTyping(root, config)).map((issue) => `${issue.code} ${issue.path}`);
   }
 

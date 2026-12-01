@@ -1,6 +1,7 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { DRY_RUN } from '../../../shared/options.js';
 import { planConvertToCssModules } from '../../../shared/styles/convert.js';
@@ -17,7 +18,7 @@ export const styleConvertCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let result;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       result = await planConvertToCssModules(changes, config);
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

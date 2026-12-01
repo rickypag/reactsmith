@@ -1,6 +1,7 @@
 import { defineCommand } from '../../core/command.js';
 import { ChangeSet } from '../../shared/changes.js';
-import { requireConfig } from '../../shared/config/load.js';
+import { assertValidConfig } from '../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../shared/config/read/read-config.js';
 import { planMessages } from '../../shared/i18n/set.js';
 import { IssueError } from '../../shared/issues.js';
 import { DRY_RUN } from '../../shared/options.js';
@@ -21,7 +22,7 @@ export const messagesCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let changed: string[];
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       changed = await planMessages(changes, config, { set: options.set, locale: options.locale, remove: options.remove });
     } catch (error) {
       if (!(error instanceof IssueError)) throw error;

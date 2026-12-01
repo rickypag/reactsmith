@@ -51,8 +51,8 @@ export interface UserConfig {
   appFiles?: AppFilesLocation;
   /** Import alias for srcDir ("@" means "@/components/Button"). `null` disables it. */
   alias?: string | null;
-  /** Set by init when a supported router is installed. */
-  router?: RouterConfig;
+  /** Asked by init in a Vite project; null when chosen to have none. Ignored with Next.js. */
+  router?: RouterConfig | null;
   appFolders?: FolderMapInput;
   /** Path inside the app folder, e.g. "router.tsx". `null` disables the check. */
   appRouter?: string | null;

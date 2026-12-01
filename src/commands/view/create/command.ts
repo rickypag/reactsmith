@@ -1,12 +1,13 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { findFeatureMount, normalizeViewPath } from '../../../shared/routes/app-router.js';
 import { viewNameFor } from '../../../shared/views/create.js';
 import { defaultRoutePath, featureViewExists, featureViewRel, linksTo, planFeatureViewCreate, planFeatureViewRoute, planNextFeatureViewCreate, nextPagePath } from '../../../shared/views/feature-view.js';
 import { NEXT_APP_FOLDER } from '../../../shared/config/defaults.js';
-import { isNext } from '../../../shared/framework/detect.js';
+import { isNext } from '../../../shared/framework/is-next.js';
 import { DRY_RUN, FEATURE_REQUIRED, ROUTE_PATH } from '../../../shared/options.js';
 
 export const viewCreateCommand = defineCommand({
@@ -36,7 +37,7 @@ export const viewCreateCommand = defineCommand({
           hint: 'An index route has no path of its own: use one or the other.',
         });
       }
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       const viewName = viewNameFor(args.name, config);
 
       // Next.js routes the pages: the view is created and exported, and a page of src/app renders it.

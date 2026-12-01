@@ -65,7 +65,7 @@ export default function App() {
 /** A full fresh Vite project: the src folder plus its config files. */
 export const VITE_PROJECT: Record<string, string> = {
   ...VITE_TREE,
-  'package.json': '{ "name": "app", "type": "module" }\n',
+  'package.json': '{ "name": "app", "type": "module", "devDependencies": { "vite": "^7.0.0" } }\n',
   'tsconfig.json': `{
   "files": [],
   "references": [

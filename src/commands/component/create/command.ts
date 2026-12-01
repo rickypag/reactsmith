@@ -2,7 +2,8 @@ import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
 import { planComponentCreate } from '../../../shared/components/create.js';
 import { componentScope, ownerFromOptions } from '../../../shared/components/scope.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError, type Issue } from '../../../shared/issues.js';
 import { toPascalCase } from '../../../shared/naming.js';
 import { parseGap, parsePadding } from '../../../shared/styles/layout.js';
@@ -58,7 +59,7 @@ export const componentCreateCommand = defineCommand({
         const owned = options.feature !== undefined || options.app || options.type !== undefined;
         // A replace finds the component by its name; a new one needs to know where it goes.
         const owner = options.replace && !owned ? undefined : ownerFromOptions(options.feature, options.app, options.type);
-        const config = await requireConfig(cwd);
+        const config = assertValidConfig(await readConfig(cwd));
         const { root, problems } = parseDraft(await readDraft(cwd, options.jsx, readStdin));
         if (!root) return { ok: false, issues: draftProblemIssues(problems), summary: 'Nothing was written: fix the draft and run the command again.' };
         const replace = options.replace ? await findReplaceTarget(new ChangeSet(cwd), config, name, owner) : undefined;
@@ -88,7 +89,7 @@ export const componentCreateCommand = defineCommand({
           }
         : undefined;
       const owner = ownerFromOptions(options.feature, options.app, options.type);
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       warnings = await planComponentCreate(changes, config, { owner, name, interface: options.interface, props: options.rootProps, layout, root: options.root, from: options.from, text: options.text });
       summary = `Component "${name}" created in ${componentScope(config, owner).label}.`;
     } catch (error) {

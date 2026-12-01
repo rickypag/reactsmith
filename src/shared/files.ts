@@ -1,5 +1,5 @@
 import type { Dirent } from 'node:fs';
-import { access, readdir } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** Folders never scanned for project files. */
@@ -30,6 +30,17 @@ export async function listFiles(dir: string): Promise<string[]> {
 /** Project-relative path with forward slashes, for messages and JSON output. */
 export function toRelative(root: string, file: string): string {
   return path.relative(root, file).split(path.sep).join('/');
+}
+
+/** The text of a file, or undefined when it does not exist. */
+export async function readOptional(file: string): Promise<string | undefined> {
+  try {
+    return await readFile(file, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+
+    throw error;
+  }
 }
 
 /** Whether a file or folder exists. */

@@ -2,27 +2,28 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONFIG_FILE } from '../../src/shared/config/defaults.js';
-import { loadConfig } from '../../src/shared/config/load.js';
-import { validateConfig } from '../../src/shared/config/validate.js';
+import { assertValidConfig } from '../../src/shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../src/shared/config/read/read-config.js';
+import { resolveConfig } from '../resolve-config.js';
 import { createProject } from '../helpers.js';
 
 function codes(raw: unknown): string[] {
-  return validateConfig(raw).issues.map((issue) => `${issue.severity}:${issue.message}`);
+  return resolveConfig(raw).issues.map((issue) => `${issue.severity}:${issue.message}`);
 }
 
-describe('validateConfig: styles', () => {
+describe('resolveConfig: styles', () => {
   it('defaults to CSS Modules, accepts Tailwind and rejects others', () => {
-    expect(validateConfig({}).config?.styles).toBe('css-modules');
-    expect(validateConfig({ styles: 'tailwind' }).config?.styles).toBe('tailwind');
+    expect(resolveConfig({}).config?.styles).toBe('css-modules');
+    expect(resolveConfig({ styles: 'tailwind' }).config?.styles).toBe('tailwind');
     expect(codes({ styles: 'sx' })).toEqual(['error:"styles" must be one of "css-modules", "tailwind".']);
   });
 });
 
-describe('validateConfig: i18n', () => {
+describe('resolveConfig: i18n', () => {
   it('accepts a supported library, message files with {locale}, and a language code', () => {
     const i18n = { library: 'next-intl', messages: 'src/messages/{locale}.json', defaultLocale: 'pt-BR' };
-    expect(validateConfig({ i18n }).config?.i18n).toEqual(i18n);
-    expect(validateConfig({}).config?.i18n).toBeUndefined();
+    expect(resolveConfig({ i18n }).config?.i18n).toEqual(i18n);
+    expect(resolveConfig({}).config?.i18n).toBeUndefined();
   });
 
   it('refuses other libraries, paths without {locale} and invalid languages', () => {
@@ -34,12 +35,12 @@ describe('validateConfig: i18n', () => {
   });
 });
 
-describe('validateConfig: breakpoints', () => {
+describe('resolveConfig: breakpoints', () => {
   it('defaults to mobile, and keeps any number of breakpoints in their order', () => {
-    expect(validateConfig({}).config?.breakpoints).toEqual({ mobile: '(max-width: 767px)' });
+    expect(resolveConfig({}).config?.breakpoints).toEqual({ mobile: '(max-width: 767px)' });
     const breakpoints = { wide: '(min-width: 1440px)', tablet: '(max-width: 1023px)', mobile: '(max-width: 767px)', 'small-phone': '(max-width: 374px)' };
-    expect(Object.keys(validateConfig({ breakpoints }).config?.breakpoints ?? {})).toEqual(['wide', 'tablet', 'mobile', 'small-phone']);
-    expect(validateConfig({ breakpoints: {} }).config?.breakpoints).toEqual({});
+    expect(Object.keys(resolveConfig({ breakpoints }).config?.breakpoints ?? {})).toEqual(['wide', 'tablet', 'mobile', 'small-phone']);
+    expect(resolveConfig({ breakpoints: {} }).config?.breakpoints).toEqual({});
   });
 
   it('refuses invalid names, reserved names and values that are not media queries', () => {
@@ -50,27 +51,28 @@ describe('validateConfig: breakpoints', () => {
   });
 });
 
-describe('validateConfig: framework', () => {
+describe('resolveConfig: framework', () => {
   it('accepts vite and next, and rejects others', () => {
-    expect(validateConfig({}).config?.framework).toBeUndefined();
-    expect(validateConfig({ framework: 'vite' }).config?.framework).toBe('vite');
-    expect(validateConfig({ framework: 'next' }).config?.framework).toBe('next');
+    expect(resolveConfig({}).config?.framework).toBeUndefined();
+    expect(resolveConfig({ framework: 'vite' }).config?.framework).toBe('vite');
+    expect(resolveConfig({ framework: 'next' }).config?.framework).toBe('next');
     expect(codes({ framework: 'remix' })).toEqual(['error:"framework" must be one of "vite", "next".']);
   });
 
-  it('refuses a router in a Next.js app, which routes the pages itself', () => {
-    expect(codes({ framework: 'next', router: { library: 'react-router', version: 7, mode: 'data' } })).toEqual([
-      'error:"router" cannot be set when "framework" is "next": Next.js routes the pages itself.',
-    ]);
+  it('ignores a router in a Next.js app, which routes the pages itself, with a warning', () => {
+    const values = { framework: 'next', router: { library: 'react-router', version: 7, mode: 'data' } };
+
+    expect(codes(values)).toEqual(['warning:"router" is ignored when "framework" is "next": Next.js routes the pages itself.']);
+    expect(resolveConfig(values).config?.router).toBeUndefined();
   });
 
   it("gives Next its app folder: ReactSmith's app folder is the shell", () => {
-    const config = validateConfig({ framework: 'next' }).config;
+    const config = resolveConfig({ framework: 'next' }).config;
     expect(config?.folders.app).toBe('shell');
     expect(config?.tree.next).toEqual({ path: 'src/app' });
     expect(config?.tree.src.folders.find((folder) => folder.name === 'app')?.holds).toBe('next');
-    expect(validateConfig({ framework: 'next', folders: { app: 'core' } }).config?.folders.app).toBe('core');
-    expect(validateConfig({}).config?.tree.next).toBeUndefined();
+    expect(resolveConfig({ framework: 'next', folders: { app: 'core' } }).config?.folders.app).toBe('core');
+    expect(resolveConfig({}).config?.tree.next).toBeUndefined();
   });
 
   it("refuses a folder named after Next's app folder", () => {
@@ -80,24 +82,24 @@ describe('validateConfig: framework', () => {
   });
 
   it("counts Next's Link as an interactive element", () => {
-    expect(validateConfig({ framework: 'next' }).config?.interactiveComponents['next/link']).toEqual(['Link']);
-    expect(validateConfig({ framework: 'vite' }).config?.interactiveComponents['next/link']).toBeUndefined();
+    expect(resolveConfig({ framework: 'next' }).config?.interactiveComponents['next/link']).toEqual(['Link']);
+    expect(resolveConfig({ framework: 'vite' }).config?.interactiveComponents['next/link']).toBeUndefined();
   });
 });
 
-describe('validateConfig: design', () => {
+describe('resolveConfig: design', () => {
   it('no longer knows "design": the Figma link went with the parked Figma skill', () => {
     expect(codes({ design: { figma: 'https://www.figma.com/design/abc/Docs' } })).toEqual(['error:Unknown key "design".']);
   });
 });
 
-describe('validateConfig: text and interactive elements', () => {
+describe('resolveConfig: text and interactive elements', () => {
   it('holds text in inline tags such as kbd and code by default', () => {
-    expect(validateConfig({}).config?.textComponents.html).toEqual(expect.arrayContaining(['span', 'kbd', 'code', 'time', 'mark']));
+    expect(resolveConfig({}).config?.textComponents.html).toEqual(expect.arrayContaining(['span', 'kbd', 'code', 'time', 'mark']));
   });
 
   it('adds what the config lists to the defaults, where a layout list replaces them', () => {
-    const config = validateConfig({
+    const config = resolveConfig({
       textComponents: { html: ['dfn'], '@mui/material': ['Typography'] },
       interactiveComponents: { html: ['summary'] },
       layoutComponents: { html: ['main'] },
@@ -109,16 +111,16 @@ describe('validateConfig: text and interactive elements', () => {
   });
 });
 
-describe('validateConfig: layoutComponents', () => {
+describe('resolveConfig: layoutComponents', () => {
   it('defaults to the HTML layout elements', () => {
-    expect(validateConfig({}).config?.layoutComponents).toEqual({
+    expect(resolveConfig({}).config?.layoutComponents).toEqual({
       html: ['div', 'main', 'section', 'article', 'aside', 'dialog', 'details', 'form', 'fieldset', 'header', 'footer', 'nav', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
     });
   });
 
   it('accepts HTML elements, packages and alias paths', () => {
     const layoutComponents = { html: ['div'], '@mui/material': ['Stack', 'Box'], '@/components/layout': ['Row'] };
-    const { config, issues } = validateConfig({ layoutComponents });
+    const { config, issues } = resolveConfig({ layoutComponents });
     expect(issues).toEqual([]);
     expect(config?.layoutComponents).toEqual(layoutComponents);
   });
@@ -135,9 +137,9 @@ describe('validateConfig: layoutComponents', () => {
   });
 });
 
-describe('validateConfig', () => {
+describe('resolveConfig', () => {
   it('resolves the defaults from an empty config', () => {
-    const { config, issues } = validateConfig({});
+    const { config, issues } = resolveConfig({});
     expect(issues).toEqual([]);
     expect(config).toMatchObject({
       srcDir: 'src',
@@ -150,7 +152,7 @@ describe('validateConfig', () => {
   });
 
   it('renames, disables and adds folders', () => {
-    const { config, issues } = validateConfig({
+    const { config, issues } = resolveConfig({
       folders: { features: 'apps', stores: null, services: 'services' },
       featureFolders: { constants: 'constants', stores: null },
     });
@@ -163,13 +165,13 @@ describe('validateConfig', () => {
   });
 
   it('defaults the alias to "@", accepts others and null', () => {
-    expect(validateConfig({}).config?.alias).toBe('@');
-    expect(validateConfig({ alias: '~' }).config?.alias).toBe('~');
-    expect(validateConfig({ alias: null }).config?.alias).toBeUndefined();
+    expect(resolveConfig({}).config?.alias).toBe('@');
+    expect(resolveConfig({ alias: '~' }).config?.alias).toBe('~');
+    expect(resolveConfig({ alias: null }).config?.alias).toBeUndefined();
   });
 
   it('resolves the routing and feature defaults', () => {
-    const { config } = validateConfig({});
+    const { config } = resolveConfig({});
     expect(config?.router).toBeUndefined();
     expect(config?.appFolders).toEqual({ components: 'components', layouts: 'layouts', styles: 'styles', views: 'views' });
     expect(config?.viewSuffix).toBe('View');
@@ -180,7 +182,7 @@ describe('validateConfig', () => {
   });
 
   it('accepts customized routing and feature settings', () => {
-    const { config, issues } = validateConfig({
+    const { config, issues } = resolveConfig({
       router: { library: 'react-router', version: 7, mode: 'data' },
       appFolders: { components: 'shell', providers: 'providers' },
       featurePublicApi: './public.ts',
@@ -196,7 +198,7 @@ describe('validateConfig', () => {
   });
 
   it('disables the feature files with null', () => {
-    const { config } = validateConfig({
+    const { config } = resolveConfig({
       featureRoutes: null,
       featurePublicApi: null,
       imports: { featurePublicApiOnly: false },
@@ -206,7 +208,7 @@ describe('validateConfig', () => {
   });
 
   it('normalizes srcDir', () => {
-    expect(validateConfig({ srcDir: './app/src/' }).config?.srcDir).toBe('app/src');
+    expect(resolveConfig({ srcDir: './app/src/' }).config?.srcDir).toBe('app/src');
   });
 
   it.each([
@@ -243,9 +245,8 @@ describe('validateConfig', () => {
     [{ imports: { featurePublicApiOnly: 'yes' } }, '"imports.featurePublicApiOnly" must be true or false'],
     [{ imports: { deepImports: false } }, 'Unknown key "imports.deepImports"'],
     [{ viewSuffix: 'Big View' }, '"viewSuffix" must contain only letters and digits'],
-    ['nope', 'must be a JSON object'],
   ])('rejects %j', (raw, expected) => {
-    const { config, issues } = validateConfig(raw);
+    const { config, issues } = resolveConfig(raw);
     expect(config).toBeUndefined();
     expect(issues.map((issue) => issue.message).join('\n')).toContain(expected);
   });
@@ -255,27 +256,25 @@ describe('validateConfig', () => {
   });
 });
 
-describe('loadConfig', () => {
-  it('falls back to defaults with a warning when the file is missing', async () => {
-    const root = await createProject({});
-    const result = await loadConfig(root);
-    expect(result.found).toBe(false);
-    expect(result.config?.folders.features).toBe('features');
-    expect(result.issues.map((issue) => issue.code)).toEqual(['config-missing']);
+const readText = async (content: string) => {
+  const root = await createProject({});
+  await writeFile(path.join(root, CONFIG_FILE), content);
+
+  return readConfig(root);
+};
+
+describe('assertValidConfig', () => {
+  it('gives the values merged with the defaults', async () => {
+    expect(assertValidConfig(await readText('{ "featureNaming": "camelCase" }'))).toMatchObject({ featureNaming: 'camelCase', srcDir: 'src' });
   });
 
-  it('reports invalid JSON', async () => {
-    const root = await createProject({});
-    await writeFile(path.join(root, CONFIG_FILE), '{ "srcDir": ');
-    const result = await loadConfig(root);
-    expect(result.config).toBeUndefined();
-    expect(result.issues[0]?.code).toBe('config-invalid-json');
+  it('throws without a file, saying to run init', () => {
+    expect(() => assertValidConfig(undefined)).toThrow(expect.objectContaining({ issues: [expect.objectContaining({ code: 'config-missing', severity: 'error' })] }));
   });
 
-  it('accepts a file with a UTF-8 BOM', async () => {
-    const root = await createProject({});
-    await writeFile(path.join(root, CONFIG_FILE), '\uFEFF{ "featureNaming": "camelCase" }');
-    const result = await loadConfig(root);
-    expect(result.config?.featureNaming).toBe('camelCase');
+  it('throws on a wrong value', async () => {
+    const file = await readText('{ "framework": "angular" }');
+
+    expect(() => assertValidConfig(file)).toThrow(expect.objectContaining({ issues: [expect.objectContaining({ code: 'config-invalid' })] }));
   });
 });

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
 import { idCommand } from '../../src/commands/id/command.js';
-import { loadConfig } from '../../src/shared/config/load.js';
+import { assertValidConfig } from '../../src/shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../src/shared/config/read/read-config.js';
 import { resolveTarget } from '../../src/shared/elements/ids.js';
 import { createProject } from '../helpers.js';
 
@@ -36,8 +37,8 @@ const TREE = {
 
 async function project(tree: Record<string, string> = TREE) {
   const root = await createProject(tree, { appFiles: 'app' });
-  const { config } = await loadConfig(root);
-  const resolve = async (target: string) => (await resolveTarget(root, config!, target)).element;
+  const config = assertValidConfig(await readConfig(root));
+  const resolve = async (target: string) => (await resolveTarget(root, config, target)).element;
   const idAt = async (line: number) => ((await idCommand.run({ cwd: root, args: { target: `${file}:${line}` }, options: {} })).data as { id: string }).id;
   return { root, resolve, idAt };
 }

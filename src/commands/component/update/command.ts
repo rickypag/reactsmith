@@ -1,7 +1,8 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
 import { planComponentUpdate } from '../../../shared/components/update.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { IssueError } from '../../../shared/issues.js';
 import { ownerFromOptions } from '../../../shared/components/scope.js';
 import { APP, DRY_RUN, FEATURE, INTERFACE } from '../../../shared/options.js';
@@ -26,7 +27,7 @@ export const componentUpdateCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let updated;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       const moving = options.feature !== undefined || options.app || options.type !== undefined;
       updated = await planComponentUpdate(changes, config, {
         moveTo: moving ? ownerFromOptions(options.feature, options.app, options.type) : undefined,

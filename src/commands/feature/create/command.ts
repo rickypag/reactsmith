@@ -1,12 +1,13 @@
 import { defineCommand } from '../../../core/command.js';
 import { ChangeSet } from '../../../shared/changes.js';
-import { requireConfig } from '../../../shared/config/load.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { planFeatureCreate } from '../../../shared/features/create.js';
 import { IssueError } from '../../../shared/issues.js';
 import { appRouterPath, findFeatureMount, normalizeMountPath, planFeatureLayoutMount, planFeatureMount } from '../../../shared/routes/app-router.js';
 import { DRY_RUN, ROUTE_PATH } from '../../../shared/options.js';
 import { NEXT_APP_FOLDER } from '../../../shared/config/defaults.js';
-import { isNext } from '../../../shared/framework/detect.js';
+import { isNext } from '../../../shared/framework/is-next.js';
 
 export const featureCreateCommand = defineCommand({
   name: 'feature create',
@@ -26,7 +27,7 @@ export const featureCreateCommand = defineCommand({
     const changes = new ChangeSet(cwd);
     let summary: string;
     try {
-      const config = await requireConfig(cwd);
+      const config = assertValidConfig(await readConfig(cwd));
       // Next.js routes the pages from its app folder: there is no router to mount the feature in.
       if (isNext(config)) {
         const routeOption = options.path !== undefined ? '--path' : options.layout !== undefined ? '--layout' : options.noMount ? '--no-mount' : undefined;

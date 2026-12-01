@@ -44,6 +44,11 @@ export type ArgValues<A extends ArgSpecs> = {
   [K in A[number] as CamelCase<K['name']>]: K extends { required: true } ? string : string | undefined;
 };
 
+/**
+ * Asks the user to choose one of `choices`. Pressing enter takes `preselected`; without it, the user must choose.
+ */
+export type Select = <T extends string>(question: string, choices: readonly T[], preselected?: T) => Promise<T>;
+
 /** What a host gives a command when it runs it. */
 export interface CommandContext<S extends OptionSpecs, A extends ArgSpecs = []> {
   /** Absolute project root. */
@@ -54,6 +59,8 @@ export interface CommandContext<S extends OptionSpecs, A extends ArgSpecs = []> 
   confirm?: (question: string) => Promise<boolean>;
   /** Asks the user for a text answer, returning `defaultValue` when they just press enter. Undefined like `confirm`. */
   ask?: (question: string, defaultValue: string) => Promise<string>;
+  /** Asks the user to choose from a list. Undefined like `confirm`. */
+  select?: Select;
   /** Reads the whole input stream, for an option given as "-". Undefined when the host has none (e.g. a batch line). */
   readStdin?: () => Promise<string>;
 }

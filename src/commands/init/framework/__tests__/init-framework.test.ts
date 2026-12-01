@@ -3,15 +3,12 @@ import type { Select } from '../../../../core/command.js';
 import { FRAMEWORKS } from '../../../../shared/config/defaults.js';
 import type { Framework } from '../../../../shared/config/types.js';
 import { validateConfig } from '../../../../shared/config/validate/validate-config.js';
-import { detectFramework } from '../../../../shared/framework/detect.js';
 import { createContext } from '../../context/create-context.js';
 import type { InitOptions } from '../../types.js';
+import { detectFramework } from '../detect-framework.js';
 import { initFramework } from '../init-framework.js';
 
-vi.mock('../../../../shared/framework/detect.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../shared/framework/detect.js')>()),
-  detectFramework: vi.fn(),
-}));
+vi.mock('../detect-framework.js', () => ({ detectFramework: vi.fn() }));
 
 const PLAIN = 'Which framework does the project use?';
 const MISMATCH = 'We detected vite, but your config says next. Which one is right?';
@@ -146,14 +143,14 @@ describe('initFramework with nobody to ask', () => {
   });
 });
 
-// Until init has a routing step, which removes the router a Next app can't have.
 describe('initFramework with a router in the file', () => {
-  it('stops when next is chosen', async () => {
+  it('ignores it, without stopping, when next is chosen', async () => {
     givenDetected('vite');
     const context = contextWith({ framework: 'vite', router: ROUTER }, { select: answering('next').select });
 
-    await expect(initFramework(context)).rejects.toMatchObject({
-      issues: [{ message: '"router" cannot be set when "framework" is "next": Next.js routes the pages itself.' }],
-    });
+    await initFramework(context);
+
+    expect(context.config.framework).toBe('next');
+    expect(context.config.router).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ResolvedConfig } from '../../../config/types.js';
-import { isNext } from '../../../framework/detect.js';
+import { isNext } from '../../../framework/is-next.js';
 import type { Issue } from '../../../issues.js';
 import type { TreeUnit } from '../../../tree/types.js';
 import { componentEntryProblems, viewEntryProblems } from '../../component-file.js';

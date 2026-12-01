@@ -49,7 +49,7 @@ const codes = (result: { issues?: { code: string }[] }) => result.issues?.map((i
 
 describe('component create --jsx', () => {
   it('creates a whole component from its draft, styles included', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(
       root,
       'OfferCard',
@@ -90,7 +90,7 @@ describe('component create --jsx', () => {
   });
 
   it('keeps the order of the draft: elements before the text, both branches, and lists', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     expect((await create(root, 'Badge', '<span>{label}</span>', { interface: 'label: string' })).ok).toBe(true);
     const result = await create(
       root,
@@ -111,7 +111,7 @@ describe('component create --jsx', () => {
   });
 
   it('writes nothing when a step refuses, and says the line of the draft', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(root, 'Card', lines('<div>', '  <h3 $name="title">Hi</h3>', '  <p $name="sub">{subtitle}</p>', '</div>'));
     expect(result.ok).toBe(false);
     expect(codes(result)).toEqual(['value-name-unknown']);
@@ -121,14 +121,14 @@ describe('component create --jsx', () => {
   });
 
   it('refuses what an element cannot hold, as element insert does', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(root, 'Card', lines('<div>', '  <section $name="body">loose text</section>', '</div>'));
     expect(codes(result)).toEqual(['element-text-not-allowed']);
     expect(await exists(root, `${dir}/Card`)).toBe(false);
   });
 
   it('reports every problem of the draft before anything runs', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(root, 'Card', lines('<div className="x">', '  <p style={{ color: "red" }}>{a + b}</p>', '</div>'));
     expect(codes(result)).toEqual(['draft-attribute-invalid', 'draft-attribute-invalid', 'draft-expression-invalid']);
     expect(result.issues?.map((issue) => issue.path)).toEqual(['draft:1', 'draft:2', 'draft:2']);
@@ -136,7 +136,7 @@ describe('component create --jsx', () => {
   });
 
   it('changes nothing with --dry-run, but says what it would create', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(root, 'Card', lines('<div $gap="2">', '  <p $name="text">Hi</p>', '</div>'), { dryRun: true });
     expect(result.ok).toBe(true);
     expect(result.dryRun).toBe(true);
@@ -145,7 +145,7 @@ describe('component create --jsx', () => {
   });
 
   it('refuses the options the root of the draft replaces, and a missing stdin', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     expect(codes(await create(root, 'Card', '<div />', { root: 'nav' }))).toEqual(['options-conflict']);
     expect(codes(await create(root, 'Card', '<div />', { noStdin: true }))).toEqual(['draft-stdin-unavailable']);
   });
@@ -153,7 +153,7 @@ describe('component create --jsx', () => {
 
 describe('component create --jsx: CSS order', () => {
   it('keeps every base rule before the breakpoints\' @media blocks, so the overrides win', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(
       root,
       'EngineList',
@@ -172,7 +172,7 @@ describe('component create --jsx: CSS order', () => {
 
 describe('component create --jsx: ARIA states', () => {
   it('styles a toggle by aria-pressed with $css-pressed', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(root, 'ThemeToggle', '<button type="button" aria-pressed={dark} $css-pressed="background: black">Dark</button>', { interface: 'dark: boolean' });
     expect(result.issues).toEqual([]);
     expect(await read(root, `${dir}/ThemeToggle/ThemeToggle.module.css`)).toContain('.root[aria-pressed="true"] {\n  background: black;\n}');
@@ -182,7 +182,7 @@ describe('component create --jsx: ARIA states', () => {
 describe('component create --jsx --replace', () => {
   /** A Card that shows a Badge, with logic written by hand before its return. */
   async function cardProject() {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     expect((await create(root, 'Badge', '<span>{label}</span>', { interface: 'label: string' })).ok).toBe(true);
     const created = await create(
       root,
@@ -265,7 +265,7 @@ describe('component create --jsx --replace', () => {
 
 describe('{children} in a draft', () => {
   it('renders children in the root, in the order of the draft', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     const result = await create(root, 'Panel', lines('<section>', '  <h2 $name="heading">{title}</h2>', '  {children}', '  <footer $name="footer" />', '</section>'), {
       interface: 'title: string; children: React.ReactNode',
     });
@@ -276,14 +276,14 @@ describe('{children} in a draft', () => {
   });
 
   it('needs the children prop', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     expect(codes(await create(root, 'Panel', '<section>{children}</section>'))).toEqual(['draft-children-undeclared']);
   });
 });
 
 describe('component create --jsx --replace on a styleable component', () => {
   it('keeps merging the class its parent passes', async () => {
-    const root = await createProject(DOCS);
+    const root = await createProject(DOCS, {});
     expect((await create(root, 'Badge', '<span>{label}</span>', { interface: 'label: string' })).ok).toBe(true);
     // Styling Badge from its parent makes it styleable.
     expect((await create(root, 'Card', '<div><Badge $name="badge" label="New" /></div>')).issues).toEqual([]);

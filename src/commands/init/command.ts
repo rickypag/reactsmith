@@ -22,7 +22,7 @@ export const initCommand = defineCommand({
     'dry-run': DRY_RUN,
   },
 
-  async run({ cwd, options, confirm }) {
+  async run({ cwd, options, confirm, select }) {
     const result = await runInit(cwd, {
       appFiles: options.appFiles,
       yes: options.yes,
@@ -30,7 +30,9 @@ export const initCommand = defineCommand({
       noSkills: options.noSkills,
       styles: options.styles,
       confirm: options.yes ? undefined : confirm,
+      select: options.yes ? undefined : select,
     });
+
     return { ...result, summary: 'Project is set up and valid.' };
   },
 });
