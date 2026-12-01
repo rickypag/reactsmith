@@ -81,6 +81,8 @@ export interface UserConfig {
   breakpoints?: Record<string, string>;
   /** Translations, set by init when a supported library is installed. */
   i18n?: I18nConfig;
+  /** Whether the commands build and change the project. Without them, ReactSmith only checks it. False when not set. */
+  commands?: boolean;
 }
 
 export type I18nLibrary = (typeof I18N_LIBRARIES)[number];
@@ -132,4 +134,6 @@ export interface ResolvedConfig {
   breakpoints: Record<string, string>;
   /** Undefined when the app is not translated. */
   i18n?: I18nConfig;
+  /** Whether the commands build and change the project. */
+  commands: boolean;
 }

@@ -6,7 +6,12 @@ import { runInit } from '../../src/commands/init/init.js';
 import { createProject, exists, read, VITE_PROJECT } from '../helpers.js';
 
 /** What init adds to every config: the types of shared components. */
-const TYPES = { componentTypes: DEFAULT_COMPONENT_TYPES };
+const TYPES = { commands: true, componentTypes: DEFAULT_COMPONENT_TYPES };
+
+/** Init with the commands, which most of these tests are about. */
+function init(root: string, options: Parameters<typeof runInit>[1] = {}) {
+  return runInit(root, { commands: true, ...options });
+}
 
 function actions(result: Awaited<ReturnType<typeof runInit>>): string[] {
   return result.actions.map((action) => `${action.type} ${action.path}`);
@@ -15,7 +20,7 @@ function actions(result: Awaited<ReturnType<typeof runInit>>): string[] {
 describe('runInit on a fresh Vite project', () => {
   it('moves the App files and sets everything up with --app-files app', async () => {
     const root = await createProject(VITE_PROJECT);
-    const result = await runInit(root, { appFiles: 'app' });
+    const result = await init(root, { appFiles: 'app' });
 
     expect(result.ok).toBe(true);
     expect(result.issues).toEqual([]);
@@ -68,10 +73,10 @@ describe('runInit on a fresh Vite project', () => {
 
   it('is idempotent: a second run changes nothing', async () => {
     const root = await createProject(VITE_PROJECT);
-    await runInit(root, { appFiles: 'app' });
+    await init(root, { appFiles: 'app' });
     const before = await Promise.all(['src/main.tsx', 'tsconfig.app.json', 'vite.config.ts', CONFIG_FILE].map((f) => read(root, f)));
 
-    const second = await runInit(root);
+    const second = await init(root);
     expect(second.ok).toBe(true);
     // Without React Router the starter App stays, so importing the global styles remains a todo.
     expect(second.actions.every((action) => action.type === 'skip' || action.type === 'todo')).toBe(true);
@@ -81,38 +86,42 @@ describe('runInit on a fresh Vite project', () => {
 
   it('keeps the App files with --app-files root', async () => {
     const root = await createProject(VITE_PROJECT);
-    const result = await runInit(root, { appFiles: 'root' });
+    const result = await init(root, { appFiles: 'root' });
     expect(result.ok).toBe(true);
     expect(result.issues).toEqual([]);
     expect(await exists(root, 'src/App.tsx')).toBe(true);
     expect(JSON.parse(await read(root, CONFIG_FILE))).toEqual({ appFiles: 'root', framework: 'vite', router: null, ...TYPES });
   });
 
-  it('asks when interactive, and saves the answer', async () => {
+  it('asks where the app lives, and saves the answer', async () => {
     const root = await createProject(VITE_PROJECT);
-    const confirm = vi.fn().mockResolvedValue(false);
-    await runInit(root, { confirm });
-    expect(confirm).toHaveBeenCalledWith('Move App.css, App.tsx into src/app/?');
+    const select = vi.fn(async (question: string, _choices: readonly string[], preselected?: string) => (question.startsWith('Where does the app live?') ? 'src' : preselected!));
+
+    await init(root, { select: select as never });
+
+    expect(select).toHaveBeenCalledWith('Where does the app live? Choosing src/app moves the App files (App.tsx, App.css) there.', ['src/app', 'src', 'elsewhere'], 'src/app');
     expect(JSON.parse(await read(root, CONFIG_FILE))).toEqual({ appFiles: 'root', framework: 'vite', router: null, ...TYPES });
+    expect(await exists(root, 'src/App.tsx')).toBe(true);
   });
 
   it('uses the default (app) with --yes', async () => {
     const root = await createProject(VITE_PROJECT);
-    await runInit(root, { yes: true });
+    await init(root, { yes: true });
     expect(await exists(root, 'src/app/App.tsx')).toBe(true);
   });
 
-  it('fails without prompting when it cannot ask', async () => {
+  it('moves the App files into src/app, the default, when it cannot ask', async () => {
     const root = await createProject(VITE_PROJECT);
-    const result = await runInit(root);
-    expect(result.ok).toBe(false);
-    expect(result.issues.map((issue) => issue.code)).toEqual(['app-files-required']);
-    expect(await exists(root, CONFIG_FILE)).toBe(false);
+
+    const result = await init(root);
+
+    expect(result.ok).toBe(true);
+    expect(await exists(root, 'src/app/App.tsx')).toBe(true);
   });
 
   it('writes nothing with --dry-run', async () => {
     const root = await createProject(VITE_PROJECT);
-    const result = await runInit(root, { appFiles: 'app', dryRun: true });
+    const result = await init(root, { appFiles: 'app', dryRun: true });
     expect(result.ok).toBe(true);
     expect(result.actions.length).toBeGreaterThan(0);
     expect(await exists(root, CONFIG_FILE)).toBe(false);
@@ -128,7 +137,7 @@ describe('runInit router detection', () => {
 
   it('records React Router 7 in data mode', async () => {
     const root = await createProject(withDeps({ 'react-router': '^7.9.0' }));
-    await runInit(root, { appFiles: 'root' });
+    await init(root, { appFiles: 'root' });
     expect(JSON.parse(await read(root, CONFIG_FILE))).toEqual({
       appFiles: 'root',
       router: { library: 'react-router', version: 7, mode: 'data' },
@@ -138,7 +147,7 @@ describe('runInit router detection', () => {
 
   it('creates the app router and the not-found view, and renders the router in place of the Vite starter', async () => {
     const root = await createProject(withDeps({ 'react-router': '^7.9.0' }));
-    const result = await runInit(root, { appFiles: 'app' });
+    const result = await init(root, { appFiles: 'app' });
     expect(result.ok).toBe(true);
     expect(result.issues).toEqual([]);
     expect(await read(root, 'src/app/router.tsx')).toBe(
@@ -177,7 +186,7 @@ describe('runInit router detection', () => {
 
   it('creates the global styles, and deletes what only the starter page used', async () => {
     const root = await createProject(withDeps({ 'react-router': '^7.9.0' }));
-    const result = await runInit(root, { appFiles: 'app' });
+    const result = await init(root, { appFiles: 'app' });
     expect(result.actions.filter((action) => action.type === 'delete' || action.path.includes('styles'))).toEqual([
       { type: 'create', path: 'src/app/styles/global.css', message: 'global styles: design tokens and a reset' },
       { type: 'create', path: 'src/app/styles/tokens/colors.json', message: 'colors' },
@@ -207,7 +216,7 @@ describe('runInit router detection', () => {
 
   it('writes Tailwind global styles when the styles are Tailwind', async () => {
     const root = await createProject(withDeps({ 'react-router': '^7.9.0', tailwindcss: '^4.1.0' }));
-    await runInit(root, { appFiles: 'app', styles: 'tailwind' });
+    await init(root, { appFiles: 'app', styles: 'tailwind' });
     const css = await read(root, 'src/app/styles/global.css');
     expect(css).toContain('@import "tailwindcss";\n@import \'./tokens/colors.css\';\n@import \'./tokens/typography.css\';');
     expect(await read(root, 'src/app/styles/tokens/typography.css')).toContain('@theme {\n  --font-sans: ');
@@ -215,13 +224,13 @@ describe('runInit router detection', () => {
 
   it('renders the router from the source root when the App files stay there', async () => {
     const root = await createProject(withDeps({ 'react-router': '^7.9.0' }));
-    await runInit(root, { appFiles: 'root' });
+    await init(root, { appFiles: 'root' });
     expect(await read(root, 'src/App.tsx')).toContain("import { router } from './app/router';\nimport './app/styles/global.css';");
   });
 
   it('leaves todos for an App component of the dev', async () => {
     const custom = await createProject({ ...withDeps({ 'react-router': '^7.9.0' }), 'src/App.tsx': 'export default function App() { return <h1>Mine</h1>; }\n' });
-    const result = await runInit(custom, { appFiles: 'root' });
+    const result = await init(custom, { appFiles: 'root' });
     expect(result.actions.filter((action) => action.path === 'src/App.tsx')).toEqual([
       { type: 'todo', path: 'src/App.tsx', message: 'render <RouterProvider router={router} /> (from "react-router/dom") in your App component' },
       { type: 'todo', path: 'src/App.tsx', message: "import the global styles: import './app/styles/global.css';" },
@@ -231,25 +240,25 @@ describe('runInit router detection', () => {
 
     const done = "import { RouterProvider } from 'react-router/dom';\nimport './app/styles/global.css';\nexport default function App() { return <RouterProvider router={router} />; }\n";
     const ready = await createProject({ ...withDeps({ 'react-router': '^7.9.0' }), 'src/App.tsx': done });
-    const again = await runInit(ready, { appFiles: 'root' });
+    const again = await init(ready, { appFiles: 'root' });
     expect(again.actions.filter((action) => action.path === 'src/App.tsx')).toEqual([]);
   });
 
   it('keeps an existing app router', async () => {
     const root = await createProject({ ...withDeps({ 'react-router': '^7.9.0' }), 'src/app/router.tsx': '// mine\n' });
-    const result = await runInit(root, { appFiles: 'root' });
+    const result = await init(root, { appFiles: 'root' });
     expect(await read(root, 'src/app/router.tsx')).toBe('// mine\n');
     expect(result.actions).toContainEqual({ type: 'skip', path: 'src/app/router.tsx', message: 'app router already exists' });
   });
 
   it('accepts react-router-dom 7, the compatibility package', async () => {
     const root = await createProject(withDeps({ 'react-router-dom': '7.1.0' }));
-    await runInit(root, { appFiles: 'root' });
+    await init(root, { appFiles: 'root' });
     expect(JSON.parse(await read(root, CONFIG_FILE)).router).toEqual({ library: 'react-router', version: 7, mode: 'data' });
   });
 
   it('explains how to install a missing router with the project package manager', async () => {
-    const missing = await runInit(await createProject({ ...VITE_PROJECT, 'pnpm-lock.yaml': '' }), { appFiles: 'root' });
+    const missing = await init(await createProject({ ...VITE_PROJECT, 'pnpm-lock.yaml': '' }), { appFiles: 'root' });
     expect(missing.actions.find((action) => action.path === 'package.json')).toEqual({
       type: 'skip',
       path: 'package.json',
@@ -260,7 +269,7 @@ describe('runInit router detection', () => {
 
   it('explains how to upgrade an unsupported router', async () => {
     const root = await createProject({ ...withDeps({ 'react-router-dom': '^6.28.0' }), 'package-lock.json': '{}' });
-    const old = await runInit(root, { appFiles: 'root' });
+    const old = await init(root, { appFiles: 'root' });
     expect(old.actions.find((action) => action.path === 'package.json')?.message).toBe(
       'React Router 6 is not supported yet (supported: 7), routing not configured. ' +
         'To upgrade, run "npm install react-router@7", then "reactsmith init" again',
@@ -270,7 +279,7 @@ describe('runInit router detection', () => {
 
   it('adds the router to an existing config and reports only that change', async () => {
     const root = await createProject(withDeps({ 'react-router': '^7.0.0' }), { appFiles: 'root' });
-    const result = await runInit(root);
+    const result = await init(root);
     expect(result.actions).toContainEqual({
       type: 'update',
       path: CONFIG_FILE,
@@ -281,7 +290,7 @@ describe('runInit router detection', () => {
   it('leaves a configured router alone', async () => {
     const router = { library: 'react-router', version: 7, mode: 'data' };
     const root = await createProject(withDeps({ 'react-router': '^7.0.0' }), { appFiles: 'root', router });
-    const result = await runInit(root);
+    const result = await init(root);
     expect(result.actions.filter((action) => action.path === 'package.json')).toEqual([]);
     // Only the component types are added: the router is left as it is.
     expect(result.actions.find((action) => action.path === CONFIG_FILE)?.message).toBe('set "framework": "vite", "componentTypes": ' + JSON.stringify(DEFAULT_COMPONENT_TYPES));
@@ -293,7 +302,7 @@ describe('runInit layout detection', () => {
 
   it('records the MUI preset when @mui/material is installed', async () => {
     const root = await createProject(withMui);
-    await runInit(root, { appFiles: 'root' });
+    await init(root, { appFiles: 'root' });
     expect(JSON.parse(await read(root, CONFIG_FILE)).layoutComponents).toEqual({
       '@mui/material': ['Box', 'Container', 'Grid', 'Stack'],
       html: ['main', 'section', 'article', 'aside', 'dialog', 'details', 'form', 'fieldset', 'header', 'footer', 'nav', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
@@ -302,12 +311,12 @@ describe('runInit layout detection', () => {
 
   it('keeps the HTML default without a UI library, and configured layout components', async () => {
     const plain = await createProject(VITE_PROJECT);
-    await runInit(plain, { appFiles: 'root' });
+    await init(plain, { appFiles: 'root' });
     expect(JSON.parse(await read(plain, CONFIG_FILE))).not.toHaveProperty('layoutComponents');
 
     const layoutComponents = { html: ['div'] };
     const configured = await createProject(withMui, { appFiles: 'root', layoutComponents });
-    await runInit(configured);
+    await init(configured);
     expect(JSON.parse(await read(configured, CONFIG_FILE)).layoutComponents).toEqual(layoutComponents);
   });
 });
@@ -319,35 +328,35 @@ describe('runInit styles detection', () => {
   it('does not take Tailwind being installed as the choice: asks, recommending CSS Modules, and saves the answer', async () => {
     const questions: string[] = [];
     const asked = await withTailwind();
-    await runInit(asked, { appFiles: 'root', confirm: async (question) => (questions.push(question), true) });
+    await init(asked, { appFiles: 'root', confirm: async (question) => (questions.push(question), true) });
     const aboutStyles = () => questions.filter((question) => question.startsWith('Tailwind'));
     expect(aboutStyles()).toEqual(['Tailwind is installed. Write the styles as Tailwind classes (Name.styles.ts) instead of CSS Modules (Name.module.css, plain CSS: recommended)?']);
     expect(await styles(asked)).toBe('tailwind');
     // Saved: a later init doesn't ask again.
-    await runInit(asked, { confirm: async (question) => (questions.push(question), false) });
+    await init(asked, { confirm: async (question) => (questions.push(question), false) });
     expect(aboutStyles()).toHaveLength(1);
 
     const declined = await withTailwind();
-    await runInit(declined, { appFiles: 'root', confirm: async () => false });
+    await init(declined, { appFiles: 'root', confirm: async () => false });
     expect(await styles(declined)).toBe('css-modules');
   }, 20_000);
 
   it('uses CSS Modules when nobody can be asked, saying how to choose Tailwind; --styles decides it', async () => {
     const quiet = await withTailwind();
-    const result = await runInit(quiet, { appFiles: 'root' });
+    const result = await init(quiet, { appFiles: 'root' });
     expect(await styles(quiet)).toBe('css-modules');
     expect(result.issues.map((issue) => issue.code)).toContain('styles-tailwind-installed');
 
     const chosen = await withTailwind();
-    expect((await runInit(chosen, { appFiles: 'root', styles: 'tailwind' })).issues.map((issue) => issue.code)).not.toContain('styles-tailwind-installed');
+    expect((await init(chosen, { appFiles: 'root', styles: 'tailwind' })).issues.map((issue) => issue.code)).not.toContain('styles-tailwind-installed');
     expect(await styles(chosen)).toBe('tailwind');
     // Another choice later is a conversion, not an init option.
-    expect((await runInit(chosen, { styles: 'css-modules' })).issues.map((issue) => issue.code)).toEqual(['styles-conflict']);
+    expect((await init(chosen, { styles: 'css-modules' })).issues.map((issue) => issue.code)).toEqual(['styles-conflict']);
   });
 
   it('keeps the CSS Modules default without Tailwind, saving nothing', async () => {
     const plain = await createProject(VITE_PROJECT);
-    await runInit(plain, { appFiles: 'root' });
+    await init(plain, { appFiles: 'root' });
     expect(JSON.parse(await read(plain, CONFIG_FILE))).not.toHaveProperty('styles');
   });
 });
@@ -356,42 +365,44 @@ describe('runInit with an existing config', () => {
   it('adds appFiles without touching the rest of the file', async () => {
     const root = await createProject(VITE_PROJECT);
     await writeFile(path.join(root, CONFIG_FILE), '{\n  "folders": { "features": "apps" }\n}\n');
-    await runInit(root, { appFiles: 'root' });
+    await init(root, { appFiles: 'root' });
     expect(JSON.parse(await read(root, CONFIG_FILE))).toEqual({ folders: { features: 'apps' }, appFiles: 'root', framework: 'vite', router: null, ...TYPES });
   });
 
   it('moves the App files when the config already says "app"', async () => {
     const root = await createProject(VITE_PROJECT, { appFiles: 'app' });
-    const result = await runInit(root);
+    const result = await init(root);
     expect(result.ok).toBe(true);
     expect(await exists(root, 'src/app/App.tsx')).toBe(true);
     expect(result.actions.find((action) => action.path === CONFIG_FILE)?.message).not.toContain('appFiles');
   });
 
-  it('refuses a conflicting --app-files', async () => {
+  it('lets --app-files replace what the config says', async () => {
     const root = await createProject(VITE_PROJECT, { appFiles: 'root' });
-    const result = await runInit(root, { appFiles: 'app' });
-    expect(result.issues.map((issue) => issue.code)).toEqual(['app-files-conflict']);
+
+    await init(root, { appFiles: 'app' });
+
+    expect(JSON.parse(await read(root, CONFIG_FILE)).appFiles).toBe('app');
+    expect(await exists(root, 'src/app/App.tsx')).toBe(true);
   });
 
-  // Skipped until init asks about wrong values: for now it carries on without them.
-  it.skip('stops on an invalid config', async () => {
+  it('stops on a wrong value it has no question for, before changing anything', async () => {
     const root = await createProject(VITE_PROJECT, { folders: { features: null } });
-    const result = await runInit(root, { appFiles: 'app' });
+    const result = await init(root, { appFiles: 'app' });
     expect(result.ok).toBe(false);
     expect(await exists(root, 'src/App.tsx')).toBe(true);
   });
 
   it('skips the alias when it is disabled', async () => {
     const root = await createProject(VITE_PROJECT, { alias: null });
-    await runInit(root, { appFiles: 'root' });
+    await init(root, { appFiles: 'root' });
     expect(await read(root, 'tsconfig.app.json')).toBe(VITE_PROJECT['tsconfig.app.json']);
     expect(await read(root, 'vite.config.ts')).toBe(VITE_PROJECT['vite.config.ts']);
   });
 
   it('refuses to overwrite an existing app/App.tsx', async () => {
     const root = await createProject({ ...VITE_PROJECT, 'src/app/App.tsx': '' }, { appFiles: 'app' });
-    const result = await runInit(root);
+    const result = await init(root);
     expect(result.issues.map((issue) => issue.code)).toEqual(['move-failed']);
     expect(await exists(root, 'src/App.tsx')).toBe(true);
   });
@@ -427,7 +438,7 @@ const NEXT_PROJECT: Record<string, string> = {
 describe('runInit on a Next.js project', () => {
   it('records the framework and leaves routing and src/app to Next: no App files, no router, no Vite alias', async () => {
     const root = await createProject({ ...NEXT_PROJECT, 'vite.config.ts': 'export default {};\n' });
-    const result = await runInit(root, { noSkills: true });
+    const result = await init(root, { noSkills: true });
 
     expect(JSON.parse(await read(root, CONFIG_FILE))).toEqual({ framework: 'next', ...TYPES });
     expect(result.actions.find((action) => action.path === 'package.json')).toMatchObject({ type: 'skip', message: expect.stringContaining('Next.js project') });
@@ -446,19 +457,19 @@ describe('runInit on a Next.js project', () => {
 
   it('sets up no router even with React Router installed', async () => {
     const root = await createProject({ ...NEXT_PROJECT, 'package.json': JSON.stringify({ name: 'app', dependencies: { next: '^15.5.0', 'react-router': '^7.9.0' } }) });
-    await runInit(root, { noSkills: true });
+    await init(root, { noSkills: true });
     expect(JSON.parse(await read(root, CONFIG_FILE)).router).toBeUndefined();
   });
 
   it('keeps the framework the config sets', async () => {
     const root = await createProject(NEXT_PROJECT, { framework: 'vite', appFiles: 'root' });
-    await runInit(root, { noSkills: true });
+    await init(root, { noSkills: true });
     expect(JSON.parse(await read(root, CONFIG_FILE)).framework).toBe('vite');
   });
 
   it('asks for the src/ folder when the app is at the root', async () => {
     const root = await createProject({ 'package.json': NEXT_PROJECT['package.json']!, 'app/layout.tsx': NEXT_PROJECT['src/app/layout.tsx']! });
-    const result = await runInit(root, { noSkills: true });
+    const result = await init(root, { noSkills: true });
     expect(result.issues).toEqual([expect.objectContaining({ code: 'src-missing', hint: expect.stringContaining('create-next-app --src-dir') })]);
   });
 });

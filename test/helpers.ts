@@ -28,7 +28,9 @@ export async function createProject(tree: Record<string, string>, config?: unkno
     }
   }
   if (config !== undefined) {
-    await writeFile(path.join(root, CONFIG_FILE), JSON.stringify(config));
+    // The commands refuse to run without being enabled: the projects of the tests use them, unless a test says otherwise.
+    const isObject = typeof config === 'object' && config !== null && !Array.isArray(config);
+    await writeFile(path.join(root, CONFIG_FILE), JSON.stringify(isObject ? { commands: true, ...config } : config));
   }
   return root;
 }

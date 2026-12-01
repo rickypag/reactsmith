@@ -14,13 +14,14 @@ Every command takes these options. Use `--json` when a program reads the output:
 reactsmith init
 ```
 
-Set up the project: config, App files, import alias, the skill for Claude Code, then check.
+Set up the project: config, folders, optionally the commands, the skill for Claude Code, then check.
 
 Options:
 
-- `--app-files <app|root>`: Move App.* into the app folder, or keep them in the source root
+- `--app-files <app|root>`: Where the app lives, without asking: "app" moves App.* into the app folder, "root" keeps them in the source folder
 - `--styles <css-modules|tailwind>`: How the commands write styles: CSS Modules (Name.module.css, the default) or Tailwind classes (Name.styles.ts); asked when Tailwind is installed
 - `-y, --yes`: Use the defaults instead of asking
+- `--commands`: Enable the commands that build and change the project, without asking. Without them, ReactSmith only checks it (the default)
 - `--no-skills`: Leave out the ReactSmith skill for Claude Code (.claude/skills/reactsmith) and its block in CLAUDE.md; run init again without it to add them later
 - `--dry-run`: Show what would change without writing anything
 

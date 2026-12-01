@@ -265,7 +265,15 @@ const readText = async (content: string) => {
 
 describe('assertValidConfig', () => {
   it('gives the values merged with the defaults', async () => {
-    expect(assertValidConfig(await readText('{ "featureNaming": "camelCase" }'))).toMatchObject({ featureNaming: 'camelCase', srcDir: 'src' });
+    expect(assertValidConfig(await readText('{ "commands": true, "featureNaming": "camelCase" }'))).toMatchObject({ featureNaming: 'camelCase', srcDir: 'src' });
+  });
+
+  it.each(['{}', '{ "commands": false }'])('throws when the commands are not enabled: %s', async (content) => {
+    const file = await readText(content);
+
+    expect(() => assertValidConfig(file)).toThrow(
+      expect.objectContaining({ issues: [expect.objectContaining({ code: 'commands-disabled', hint: expect.stringContaining('"reactsmith init"') })] }),
+    );
   });
 
   it('throws without a file, saying to run init', () => {

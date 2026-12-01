@@ -167,7 +167,7 @@ describe('init and translations', () => {
 
   it("records next-intl with the default language of its routing, and the message folder", async () => {
     const root = await createProject({ ...NEXT_INTL, 'src/i18n/routing.ts': "export const routing = defineRouting({ locales: ['it', 'en'], defaultLocale: 'it' });\n" });
-    await runInit(root, { noSkills: true });
+    await runInit(root, { commands: true, noSkills: true });
     expect(JSON.parse(await read(root, CONFIG_FILE)).i18n).toEqual({ library: 'next-intl', messages: 'messages/{locale}.json', defaultLocale: 'it' });
   });
 
@@ -179,7 +179,7 @@ describe('init and translations', () => {
 
   it('says what to set when it finds no default language', async () => {
     const root = await createProject(NEXT_INTL);
-    const result = await runInit(root, { noSkills: true });
+    const result = await runInit(root, { commands: true, noSkills: true });
     expect(JSON.parse(await read(root, CONFIG_FILE)).i18n).toBeUndefined();
     expect(result.actions.find((action) => action.message?.startsWith('next-intl found'))?.message).toBe(
       'next-intl found, but not the default language: set "i18n" in reactsmith.config.json, e.g. { "library": "next-intl", "messages": "messages/{locale}.json", "defaultLocale": "en" }',

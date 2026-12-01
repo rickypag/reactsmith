@@ -6,7 +6,7 @@ import type { ConfigIssues } from '../../shared/config/validate/types.js';
 import type { Issue } from '../../shared/issues.js';
 
 export interface InitOptions {
-  /** Answer to the App files question, for non-interactive use. */
+  /** Where the app lives, given in advance: the question is not asked. */
   appFiles?: AppFilesLocation;
 
   /** Accept the defaults instead of asking. */
@@ -14,6 +14,9 @@ export interface InitOptions {
 
   /** Plan the changes without writing anything. */
   dryRun?: boolean;
+
+  /** Enable the commands, without asking. */
+  commands?: boolean;
 
   /** Leave out the skill for Claude Code. */
   noSkills?: boolean;
@@ -26,6 +29,9 @@ export interface InitOptions {
 
   /** Asks to choose from a list. Omitted like `confirm`. */
   select?: Select;
+
+  /** Asks for a text answer. Omitted like `confirm`. */
+  ask?: (question: string, defaultValue: string) => Promise<string>;
 }
 
 /** `issues` explains why init stopped, or holds the result of check once init has run. */

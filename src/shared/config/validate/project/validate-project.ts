@@ -2,6 +2,7 @@ import { FRAMEWORKS } from '../../defaults.js';
 import { validateEnum } from '../helpers/validate-enum.js';
 import type { ConfigIssues } from '../types.js';
 import { validateAlias } from './alias.js';
+import { validateCommands } from './commands.js';
 import { validateI18n } from './i18n.js';
 import { validateIcons } from './icons.js';
 import { validateSrcDir } from './src-dir.js';
@@ -14,5 +15,6 @@ export function validateProject(values: Record<string, unknown>): ConfigIssues {
     alias: validateAlias(values.alias),
     icons: validateIcons(values.icons),
     i18n: validateI18n(values.i18n),
+    commands: validateCommands(values.commands),
   };
 }

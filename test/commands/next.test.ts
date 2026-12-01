@@ -21,7 +21,7 @@ const viewOptions = { feature: 'docs', path: undefined, index: false, loader: fa
 
 async function setUp(): Promise<string> {
   const root = await createProject(NEXT_PROJECT);
-  await runInit(root, { noSkills: true });
+  await runInit(root, { commands: true, noSkills: true });
   await featureCreateCommand.run({ cwd: root, args: { name: 'docs' }, options: { path: undefined, noMount: false, layout: undefined, dryRun: false } });
   return root;
 }
@@ -54,7 +54,7 @@ describe('a Next.js app', () => {
 
   it('refuses the route options of feature create, instead of ignoring them', async () => {
     const root = await createProject(NEXT_PROJECT);
-    await runInit(root, { noSkills: true });
+    await runInit(root, { commands: true, noSkills: true });
     const run = (options: { path?: string; noMount?: boolean; layout?: string }) =>
       featureCreateCommand.run({ cwd: root, args: { name: 'docs' }, options: { path: options.path, noMount: options.noMount ?? false, layout: options.layout, dryRun: false } });
     for (const options of [{ path: 'docs' }, { layout: 'DocsLayout' }, { noMount: true }]) {

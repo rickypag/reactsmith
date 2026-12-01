@@ -1,16 +1,46 @@
-import { hasSkill, planSkillInstall, SKILL_DIR } from '../../../shared/skills/install.js';
+import { planAliasSetup } from '../../../shared/alias/setup.js';
+import { IssueError } from '../../../shared/issues.js';
+import { askChoice } from '../ask/ask-choice.js';
+import { rebuildConfig } from '../context/rebuild-config.js';
 import type { InitContext } from '../types.js';
+import { recordAlias } from './record-alias.js';
+import { commandsQuestion, commandsRequired, type CommandsChoice } from './commands-messages.js';
 
-/** Whether to add the skill for Claude Code: always kept up to date once there, else asked, else added. */
-async function decideSkill({ changes, options }: InitContext): Promise<boolean> {
-  if (options.noSkills) return false;
-  if (await hasSkill(changes)) return true;
-  if (options.yes || !options.confirm) return true;
+const CHOICES: readonly CommandsChoice[] = ['check-only', 'commands'];
 
-  return options.confirm(`Add the ReactSmith skill for Claude Code to ${SKILL_DIR}, with a pointer to it in CLAUDE.md?`);
+/** What the config says: nothing, or one of the two. */
+function currentChoice(commands: boolean | undefined): CommandsChoice | undefined {
+  if (commands === undefined) return undefined;
+
+  return commands ? 'commands' : 'check-only';
 }
 
-/** The commands: the skill that teaches Claude Code to use them. */
+/** Check only, or check and commands. Without the commands, init changes none of your code. */
 export async function initCommands(context: InitContext): Promise<void> {
-  if (await decideSkill(context)) await planSkillInstall(context.changes);
+  const { options, values, issues } = context;
+  const isCurrentWrong = issues.commands !== undefined;
+
+  // --commands answers in advance, for scripts.
+  const choice = options.commands
+    ? 'commands'
+    : await askChoice(options, {
+        choices: CHOICES,
+        current: currentChoice(values.commands),
+        detected: undefined,
+        fallback: 'check-only',
+        isCurrentWrong,
+        question: commandsQuestion,
+      });
+
+  if (!choice) throw new IssueError(commandsRequired());
+
+  // Off is the default: it is written only over a value the file has.
+  if (choice === 'commands' || values.commands !== undefined || isCurrentWrong) context.updates.commands = choice === 'commands';
+
+  rebuildConfig(context);
+
+  await recordAlias(context);
+
+  // What the commands write their imports with.
+  if (context.config.commands) await planAliasSetup(context.changes, context.config);
 }

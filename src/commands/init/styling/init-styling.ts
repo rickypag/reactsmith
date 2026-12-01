@@ -18,6 +18,9 @@ export async function initStyling(context: InitContext) {
     context.config = { ...context.config, styles: decision.styles };
   }
 
+  // The files the commands write styles with.
+  if (!context.config.commands) return undefined;
+
   const globalStyles = await planGlobalStyles(changes, context.config);
 
   await planStyleableFiles(changes, context.config);

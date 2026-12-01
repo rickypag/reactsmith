@@ -29,6 +29,7 @@ const KNOWN_KEYS = [
   'icons',
   'breakpoints',
   'i18n',
+  'commands',
 ];
 
 /** The keys of the config that don't exist, each under its own name. */

@@ -21,6 +21,9 @@ export async function initComponents(context: InitContext, globalStyles: Awaited
   const i18n = await planI18nDetection(changes, context.config);
   if (i18n) updates.i18n = i18n;
 
+  // The files the commands build on.
+  if (!context.config.commands) return;
+
   await planAppRouterCreate(changes, context.config);
 
   if (isNext(context.config)) await planNextRootLayout(changes, context.config, globalStyles);

@@ -57,6 +57,7 @@ export function applyDefaults(written: Partial<UserConfig>): ResolvedConfig {
     unknownFolders: values.unknownFolders ?? 'error',
     imports: { ...DEFAULT_IMPORT_RULES, ...values.imports },
     viewSuffix: values.viewSuffix ?? DEFAULT_VIEW_SUFFIX,
+    commands: values.commands ?? false,
     styles: values.styles ?? DEFAULT_STYLES,
     inlineStyleLimit: values.inlineStyleLimit ?? DEFAULT_INLINE_STYLE_LIMIT,
     componentTypes: values.componentTypes ?? DEFAULT_COMPONENT_TYPES,
