@@ -1,29 +1,23 @@
-import { planStylesDecision } from '../../../shared/styles/detect.js';
-import { planGlobalStyles } from '../../../shared/styles/global.js';
-import { planStyleableFiles } from '../../../shared/styles/styleable.js';
 import type { InitContext } from '../types.js';
+import { decideStyling } from './decide-styling.js';
+import { initGlobalStylesheet } from './init-global-stylesheet.js';
+import { initSharedStyles } from './init-shared-styles.js';
+import { initTheme } from './init-theme.js';
+import { initStyleLibrary } from './style-library.js';
 
 /**
- * Styling: how styles are written, the global styles with the design tokens, and what makes a component styleable.
- * Returns the global styles it planned, which the App component imports.
+ * Styling: whether it is checked and where styles are written, the global stylesheet, the design values it shares and the theme, then what the commands need to
+ * write them. Returns the
+ * global styles it planned, which the App component imports.
  */
 export async function initStyling(context: InitContext) {
-  const { options, changes, updates, notes } = context;
+  await decideStyling(context);
 
-  const decision = await planStylesDecision(changes, options.styles, options.yes ? undefined : options.confirm);
-  notes.push(...decision.notes);
+  const isGlobalNew = await initGlobalStylesheet(context);
 
-  if (decision.styles) {
-    updates.styles = decision.styles;
-    context.config = { ...context.config, styles: decision.styles };
-  }
+  await initSharedStyles(context, isGlobalNew);
 
-  // The files the commands write styles with.
-  if (!context.config.commands) return undefined;
+  await initTheme(context);
 
-  const globalStyles = await planGlobalStyles(changes, context.config);
-
-  await planStyleableFiles(changes, context.config);
-
-  return globalStyles;
+  return initStyleLibrary(context);
 }

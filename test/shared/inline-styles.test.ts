@@ -10,22 +10,29 @@ const topBar = (jsx: string) => ({
   'src/app/components/TopBar/index.ts': "export { TopBar } from './TopBar';\n",
 });
 
+/** The limit the tests below run with: there is none unless the config sets it. */
+const LIMIT = { inlineStyleLimit: 3 };
+
 async function inlineIssues(jsx: string, config: object = {}) {
   const root = await createProject(topBar(jsx), { appFiles: 'app', ...config });
   return (await checkStructure(root)).issues.filter((issue) => issue.code.startsWith('inline-style-')).map((issue) => `${issue.code}: ${issue.message}`);
 }
 
 describe('check: inline styling limit', () => {
+  it('has no limit unless the config sets one', async () => {
+    expect(await inlineIssues('<span style={{ a: 1, b: 2, c: 3, d: 4 }} className="a b c d e">Hi</span>')).toEqual([]);
+  });
+
   it('allows up to 3 inline style properties and 3 plain classes per element', async () => {
-    expect(await inlineIssues('<span style={{ marginTop: 8, opacity: 0.5, color: "red" }} className="sr-only mt-2 px-1">Hi</span>')).toEqual([]);
-    expect(await inlineIssues('<span className={styles.brand} style={{ width: size }}>Hi</span>')).toEqual([]);
-    expect(await inlineIssues('<span className={`${styles.brand} mt-2`}>Hi</span>')).toEqual([]);
+    expect(await inlineIssues('<span style={{ marginTop: 8, opacity: 0.5, color: "red" }} className="sr-only mt-2 px-1">Hi</span>', LIMIT)).toEqual([]);
+    expect(await inlineIssues('<span className={styles.brand} style={{ width: size }}>Hi</span>', LIMIT)).toEqual([]);
+    expect(await inlineIssues('<span className={`${styles.brand} mt-2`}>Hi</span>', LIMIT)).toEqual([]);
   });
 
   it('reports more, for style and className alike', async () => {
-    expect(await inlineIssues('<span style={{ a: 1, b: 2, c: 3, d: 4 }}>Hi</span>')).toEqual(['inline-style-limit: <span> (line 6) has 4 inline style properties, more than the 3 allowed.']);
-    expect(await inlineIssues('<span className="flex items-center gap-2 px-4">Hi</span>')).toEqual(['inline-style-limit: <span> (line 6) has 4 inline classes, more than the 3 allowed.']);
-    expect(await inlineIssues('<span className={`${styles.brand} a b c d`}>Hi</span>')).toEqual(['inline-style-limit: <span> (line 6) has 4 inline classes, more than the 3 allowed.']);
+    expect(await inlineIssues('<span style={{ a: 1, b: 2, c: 3, d: 4 }}>Hi</span>', LIMIT)).toEqual(['inline-style-limit: <span> (line 6) has 4 inline style properties, more than the 3 allowed.']);
+    expect(await inlineIssues('<span className="flex items-center gap-2 px-4">Hi</span>', LIMIT)).toEqual(['inline-style-limit: <span> (line 6) has 4 inline classes, more than the 3 allowed.']);
+    expect(await inlineIssues('<span className={`${styles.brand} a b c d`}>Hi</span>', LIMIT)).toEqual(['inline-style-limit: <span> (line 6) has 4 inline classes, more than the 3 allowed.']);
   });
 
   it('follows "inlineStyleLimit", where 0 allows no inline styling', async () => {
@@ -38,6 +45,11 @@ describe('check: inline styling limit', () => {
     expect(await inlineIssues('<span style={{ ...base, color: "red" }}>Hi</span>')).toEqual(['inline-style-not-literal: <span> (line 6) has a style that spreads another object (...base).']);
   });
 
+  it('takes a style const for a named style, not an inline one, when the project has a styling standard', async () => {
+    expect(await inlineIssues('<span style={base}>Hi</span>', { styling: { placement: 'const' } })).toEqual([]);
+    expect(await inlineIssues('<span style={{ a: 1, b: 2, c: 3, d: 4 }}>Hi</span>', { styling: { placement: 'const' }, ...LIMIT })).toHaveLength(1);
+  });
+
   it('rejects an invalid limit in the config', async () => {
     const root = await createProject(topBar('<span>Hi</span>'), { appFiles: 'app', inlineStyleLimit: -1 });
     expect((await checkStructure(root)).issues.map((issue) => issue.code)).toContain('config-invalid');
@@ -46,7 +58,7 @@ describe('check: inline styling limit', () => {
 
 describe('commands keep to the limit', () => {
   it('refuses to insert an element that styles too much inline', async () => {
-    const root = await createProject(topBar('<nav />'), { appFiles: 'app' });
+    const root = await createProject(topBar('<nav />'), { appFiles: 'app', ...LIMIT });
     const run = (props: string) =>
       elementInsertCommand.run({
         cwd: root,

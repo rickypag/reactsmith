@@ -26,6 +26,7 @@ const KNOWN_KEYS = [
   'textComponents',
   'interactiveComponents',
   'styles',
+  'styling',
   'icons',
   'breakpoints',
   'i18n',

@@ -53,9 +53,6 @@ export const DEFAULT_APP_FOLDERS: Readonly<Record<string, string>> = {
 /** Views are named after their page with this suffix: "UserProfileView". */
 export const DEFAULT_VIEW_SUFFIX = 'View';
 
-/** At most this many inline style properties (style={{…}}) and plain classes (className="…") per element. */
-export const DEFAULT_INLINE_STYLE_LIMIT = 3;
-
 /** The file in the app folder that defines the app's routes, checked when a router is configured. */
 export const DEFAULT_APP_ROUTER = 'router.tsx';
 
@@ -89,6 +86,18 @@ export const LAYOUT_PRESETS: Readonly<Record<typeof HTML_SOURCE | (typeof LAYOUT
     [HTML_SOURCE]: HTML_LAYOUT_ELEMENTS.filter((tag) => tag !== 'div'),
   },
 };
+
+/**
+ * Where the named styles of a component are written, one standard for the whole app, whatever library writes them: in
+ * the component's own style file, or in a const at the top of the component file. Styles written in the element itself
+ * (className="p-2", style={{ margin: 8 }}) are always allowed next to them.
+ */
+export const STYLE_PLACEMENTS = ['file', 'const'] as const;
+
+/** Stands for the component's name in the name of its style file. */
+export const STYLE_NAME_PLACEHOLDER = '{Name}';
+
+export const DEFAULT_STYLE_FILE = `${STYLE_NAME_PLACEHOLDER}.module.css`;
 
 /** How components are styled: CSS Modules (the default, built into Vite) or Tailwind classes. */
 export const STYLE_LIBRARIES = ['css-modules', 'tailwind'] as const;

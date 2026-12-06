@@ -1,9 +1,25 @@
 import type { NamingStyle } from '../naming.js';
 import type { FolderTree } from '../tree/types.js';
-import type { APP_FILES_LOCATIONS, FRAMEWORKS, I18N_LIBRARIES, ICON_LIBRARIES, ROUTER_LIBRARIES, ROUTER_MODES, STYLE_LIBRARIES, UNKNOWN_FOLDER_POLICIES } from './defaults.js';
+import type { APP_FILES_LOCATIONS, FRAMEWORKS, I18N_LIBRARIES, ICON_LIBRARIES, ROUTER_LIBRARIES, ROUTER_MODES, STYLE_LIBRARIES, STYLE_PLACEMENTS, UNKNOWN_FOLDER_POLICIES } from './defaults.js';
 
 export type UnknownFolderPolicy = (typeof UNKNOWN_FOLDER_POLICIES)[number];
 export type StyleLibrary = (typeof STYLE_LIBRARIES)[number];
+export type StylePlacement = (typeof STYLE_PLACEMENTS)[number];
+
+/** Where the project writes its named styles, whatever library writes them. */
+export interface StylingConfig {
+  placement: StylePlacement;
+
+  /** The name of a component's style file, e.g. "{Name}.module.css". Required when the placement is "file". */
+  file?: string;
+
+  /** The app's global stylesheet, from the project root: "src/index.css". */
+  global?: string;
+
+  /** The theme object whose names styles may use, "src/theme.ts#theme" ("default" for a default export). null: there is none. */
+  theme?: string | null;
+}
+
 export type IconLibrary = (typeof ICON_LIBRARIES)[number];
 
 /** The icon library of the project, set by init when a supported one is installed. */
@@ -71,7 +87,9 @@ export interface UserConfig {
   interactiveComponents?: Record<string, string[]>;
   /** How components are styled. Set by init when Tailwind is installed. */
   styles?: StyleLibrary;
-  /** At most this many inline style properties and plain classes per element; the rest goes in the style file. 0 allows none. */
+  /** Where styles are written. Asked by init; null when chosen not to check styling. */
+  styling?: StylingConfig | null;
+  /** At most this many inline style properties and plain classes per element; the rest goes in the style file. 0 allows none. No limit when not set. */
   inlineStyleLimit?: number;
   /** The types of shared components, by group: { "actions": ["buttons", "links"] }. Each type is a folder of the shared components. */
   componentTypes?: Record<string, string[]>;
@@ -126,7 +144,10 @@ export interface ResolvedConfig {
   textComponents: Record<string, readonly string[]>;
   interactiveComponents: Record<string, readonly string[]>;
   styles: StyleLibrary;
-  inlineStyleLimit: number;
+  /** Undefined when styling is not checked. */
+  styling?: StylingConfig;
+  /** Undefined when the inline styles have no limit. */
+  inlineStyleLimit?: number;
   componentTypes: Record<string, readonly string[]>;
   /** Undefined when no icon library is configured. */
   icons?: IconsConfig;

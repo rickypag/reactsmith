@@ -44,11 +44,12 @@ function styleProperties(attribute: ts.JsxAttribute, sourceFile: ts.SourceFile):
 }
 
 /**
- * What an element styles inline against the rules: a style that isn't an object written in place, or more style
- * properties (style={{…}}) or plain classes (className="…") than allowed. Styles normally come from the style file,
+ * What an element styles inline against the rules: a style that isn't an object written in place (unless the project
+ * has a styling standard), or more style properties (style={{…}}) or plain classes (className="…") than the limit, if any. Styles normally come from the style file,
  * through className={styles.x}.
  */
-export function inlineStyleProblems(attributes: ts.JsxAttributes, sourceFile: ts.SourceFile, limit: number): InlineStyleProblem[] {
+export function inlineStyleProblems(attributes: ts.JsxAttributes, sourceFile: ts.SourceFile, config: ResolvedConfig): InlineStyleProblem[] {
+  const { inlineStyleLimit: limit, styling } = config;
   const problems: InlineStyleProblem[] = [];
   for (const attribute of attributes.properties) {
     if (!ts.isJsxAttribute(attribute)) continue;
@@ -56,8 +57,11 @@ export function inlineStyleProblems(attributes: ts.JsxAttributes, sourceFile: ts
     if (name !== 'style' && name !== 'className') continue;
     const count = name === 'style' ? styleProperties(attribute, sourceFile) : plainClasses(attribute.initializer);
     if (typeof count === 'string') {
+      // With a styling standard, a style const (style={base}) is a named style, not an inline one.
+      if (styling) continue;
+
       problems.push({ code: 'inline-style-not-literal', what: count, hint: 'Write the style in place, style={{ marginTop: 8 }}, or move it to the style file with "style update".' });
-    } else if (count > limit) {
+    } else if (limit !== undefined && count > limit) {
       const what = name === 'style' ? (count === 1 ? 'style property' : 'style properties') : count === 1 ? 'class' : 'classes';
       problems.push({ code: 'inline-style-limit', what: `${count} inline ${what}, more than the ${limit} allowed`, hint: LIMIT_HINT(limit) });
     }
@@ -72,7 +76,7 @@ export function inlineStyleIssues(config: ResolvedConfig, fileRel: string, text:
   const visit = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-      for (const problem of inlineStyleProblems(node.attributes, sourceFile, config.inlineStyleLimit)) {
+      for (const problem of inlineStyleProblems(node.attributes, sourceFile, config)) {
         issues.push({ severity: 'error', code: problem.code, path: fileRel, message: `<${node.tagName.getText(sourceFile)}> (line ${line}) has ${problem.what}.`, hint: problem.hint });
       }
     }
@@ -92,7 +96,7 @@ export function assertInlineStyleLimit(config: ResolvedConfig, jsx: string, tag:
     else ts.forEachChild(node, find);
   };
   find(sourceFile);
-  const [problem] = element ? inlineStyleProblems(element.attributes, sourceFile, config.inlineStyleLimit) : [];
+  const [problem] = element ? inlineStyleProblems(element.attributes, sourceFile, config) : [];
   if (problem) {
     throw new IssueError({ severity: 'error', code: problem.code, message: `<${tag}> would have ${problem.what}.`, hint: problem.hint });
   }

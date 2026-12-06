@@ -3,7 +3,7 @@ import type { ConfigIssues } from '../../../shared/config/validate/types.js';
 import { IssueError, type Issue } from '../../../shared/issues.js';
 
 /** The keys a question can replace: a wrong value there is chosen again. */
-const ASKED_KEYS = ['framework', 'router', 'srcDir', 'appFiles', 'unknownFolders'];
+const ASKED_KEYS = ['framework', 'router', 'srcDir', 'appFiles', 'unknownFolders', 'styling'];
 
 const FIX = `Fix it in ${CONFIG_FILE}, then run init again.`;
 
