@@ -18,7 +18,7 @@ export const sections = {
   breakpoints: 'Screen sizes',
 } as const;
 
-const config = { appFiles: 'app', inlineStyleLimit: 3 };
+const config = { appFiles: 'app', inlineStyleLimit: 3, commands: true };
 const topBar = 'src/app/components/TopBar/TopBar.tsx';
 const brand = 'src/app/components/Brand/Brand.tsx';
 const topBarCss = 'src/app/components/TopBar/TopBar.module.css';

@@ -18,4 +18,10 @@ describe('detectRouter', () => {
     expect(await detectRouter(await project({ react: '^19.0.0' }))).toEqual({ status: 'missing' });
     expect(await detectRouter(await project({ 'react-router-dom': '^6.0.0' }))).toMatchObject({ status: 'unsupported' });
   });
+
+  it('reports framework mode, which creates no router in code', async () => {
+    const deps = { 'react-router': '^7.9.0', '@react-router/dev': '^7.9.0' };
+
+    expect(await detectRouter(await project(deps))).toEqual({ status: 'framework-mode' });
+  });
 });

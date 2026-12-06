@@ -1,5 +1,5 @@
 import { planConfigUpdate } from '../../../shared/config/write.js';
-import { hasErrors, IssueError } from '../../../shared/issues.js';
+import { IssueError } from '../../../shared/issues.js';
 import { runCheck } from '../../check/check.js';
 import type { ChangeAction } from '../../../core/result.js';
 import type { InitContext, InitOptions, InitResult } from '../types.js';
@@ -11,7 +11,10 @@ export function stoppedResult(options: InitOptions, actions: ChangeAction[], err
   return { ok: false, dryRun: options.dryRun ?? false, actions, issues: error.issues };
 }
 
-/** Writes the config, applies the planned changes and checks the project. A dry run only reports the changes. */
+/**
+ * Writes the config, applies the planned changes and checks the project. A dry run only reports the changes. Init
+ * succeeds once the project is set up: what the check finds in existing code is reported, but is not init's failure.
+ */
 export async function finishInit({ options, changes, updates, notes }: InitContext): Promise<InitResult> {
   const dryRun = options.dryRun ?? false;
 
@@ -22,5 +25,5 @@ export async function finishInit({ options, changes, updates, notes }: InitConte
   await changes.apply();
   const { issues } = await runCheck(changes.root);
 
-  return { ok: !hasErrors(issues), dryRun, actions: changes.actions, issues: [...notes, ...issues] };
+  return { ok: true, dryRun, actions: changes.actions, issues: [...notes, ...issues] };
 }

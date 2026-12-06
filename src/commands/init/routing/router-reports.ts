@@ -26,6 +26,12 @@ export function reportNextRouter({ changes, values, notes }: InitContext, detect
 export async function reportRouterPackage({ changes }: InitContext, choice: RouterChoice, detection: RouterDetection): Promise<void> {
   if (detection.status === 'found') return;
 
+  if (detection.status === 'framework-mode') {
+    changes.skip('package.json', `React Router framework mode is not supported yet (only data mode): routing is not configured and not checked`);
+
+    return;
+  }
+
   const manager = await detectPackageManager(changes.root);
   const latest = REACT_ROUTER_VERSIONS.at(-1);
   const missing = detection.status === 'missing';

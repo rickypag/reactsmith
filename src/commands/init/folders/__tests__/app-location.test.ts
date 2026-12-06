@@ -77,6 +77,34 @@ describe('decideAppLocation with the answer', () => {
     expect(moved(context)).toEqual(['src/App.tsx']);
   });
 
+  describe('with a router file at the top of the source folder', () => {
+    const router = "import { createBrowserRouter } from 'react-router-dom';\nexport const router = createBrowserRouter([]);\n";
+
+    it('moves it with the App files', async () => {
+      const context = await contextFor({}, { select: selecting('src/app').select }, { 'package.json': '{}', 'src/App.tsx': '', 'src/router.tsx': router });
+
+      await decideAppLocation(context);
+
+      expect(moved(context)).toEqual(['src/App.tsx', 'src/router.tsx']);
+    });
+
+    it('leaves a file that creates no router', async () => {
+      const context = await contextFor({}, { select: selecting('src/app').select }, { 'package.json': '{}', 'src/App.tsx': '', 'src/router.tsx': 'export const routes = [];' });
+
+      await decideAppLocation(context);
+
+      expect(moved(context)).toEqual(['src/App.tsx']);
+    });
+
+    it('leaves it when the app folder has its own', async () => {
+      const context = await contextFor({}, { select: selecting('src/app').select }, { 'package.json': '{}', 'src/App.tsx': '', 'src/router.tsx': router, 'src/app/router.tsx': router });
+
+      await decideAppLocation(context);
+
+      expect(moved(context)).toEqual(['src/App.tsx']);
+    });
+  });
+
   it.each(['src', 'elsewhere'])('moves nothing for %s', async (answer) => {
     const context = await contextFor({}, { select: selecting(answer).select });
 

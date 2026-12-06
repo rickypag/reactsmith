@@ -17,9 +17,12 @@ function breakpointList(config: ResolvedConfig): string {
 
 /**
  * The screen sizes are the breakpoints of the config, the same in every file: with CSS Modules, a style file's
- * media query on the screen size is one of them; with Tailwind, the global stylesheet has the variant of each.
+ * media query on the screen size is one of them; with Tailwind, the global stylesheet has the variant of each. Only
+ * with the commands, which write styles at a breakpoint: a project that is only checked keeps its own media queries.
  */
 export async function breakpointIssues(root: string, config: ResolvedConfig): Promise<Issue[]> {
+  if (!config.commands) return [];
+
   if (config.styles === 'tailwind') return variantIssues(root, config);
   const known = new Set(Object.values(config.breakpoints));
   const issues: Issue[] = [];
