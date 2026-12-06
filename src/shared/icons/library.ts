@@ -1,9 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { parse } from 'jsonc-parser';
 import ts from 'typescript';
-import type { ChangeSet } from '../changes.js';
 import { CONFIG_FILE, ICON_LIBRARIES, KNOWN_ICON_LIBRARIES } from '../config/defaults.js';
 import type { IconLibrary, IconsConfig, ResolvedConfig } from '../config/types.js';
 import { dependencyMajor, detectPackageManager, installCommand } from '../dependencies.js';
@@ -15,16 +13,10 @@ function iconError(code: string, message: string, hint: string, issuePath?: stri
   return new IssueError({ severity: 'error', code, path: issuePath, message, hint });
 }
 
-/**
- * The icons settings to save in the config: the supported icon library the project depends on.
- * Undefined when the config already sets them, or when none is installed (icons stay disabled).
- */
-export async function planIconsDetection(changes: ChangeSet): Promise<IconsConfig | undefined> {
-  const text = await changes.read(CONFIG_FILE);
-  const raw: unknown = text === undefined ? undefined : parse(text);
-  if (typeof raw === 'object' && raw !== null && 'icons' in raw) return undefined;
+/** The icons settings for the project: the supported icon library it depends on. Undefined when none is installed. */
+export async function detectIcons(root: string): Promise<IconsConfig | undefined> {
   for (const library of ICON_LIBRARIES) {
-    if ((await dependencyMajor(changes.root, library)) !== undefined) return { library };
+    if ((await dependencyMajor(root, library)) !== undefined) return { library };
   }
   return undefined;
 }

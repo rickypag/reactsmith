@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { CONFIG_FILE, DEFAULT_COMPONENT_TYPES } from '../../src/shared/config/defaults.js';
 import { runInit } from '../../src/commands/init/init.js';
+import { ChangeSet } from '../../src/shared/changes.js';
 import { createProject, exists, read, VITE_PROJECT } from '../helpers.js';
 
 /** What init adds to every config: the types of shared components. */
@@ -325,21 +326,37 @@ describe('runInit styles detection', () => {
   const withTailwind = () => createProject({ ...VITE_PROJECT, 'package.json': JSON.stringify({ name: 'app', devDependencies: { tailwindcss: '^4.1.0', vite: '^7.0.0' } }) });
   const styles = async (root: string) => JSON.parse(await read(root, CONFIG_FILE)).styles;
 
+  /** A prompt that gives `answer` to the question about the styles, and the default to every other. */
+  const choosing = (answer: string, questions: string[] = []) =>
+    (async (question: string, _choices: readonly string[], preselected?: string) => {
+      questions.push(question);
+
+      return question.startsWith('Tailwind') ? answer : preselected;
+    }) as never;
+
   it('does not take Tailwind being installed as the choice: asks, recommending CSS Modules, and saves the answer', async () => {
     const questions: string[] = [];
     const asked = await withTailwind();
-    await init(asked, { appFiles: 'root', confirm: async (question) => (questions.push(question), true) });
+    await init(asked, { appFiles: 'root', select: choosing('tailwind', questions) });
     const aboutStyles = () => questions.filter((question) => question.startsWith('Tailwind'));
-    expect(aboutStyles()).toEqual(['Tailwind is installed. Write the styles as Tailwind classes (Name.styles.ts) instead of CSS Modules (Name.module.css, plain CSS: recommended)?']);
+    expect(aboutStyles()).toEqual(['Tailwind is installed. How should the commands write styles? "css-modules": Name.module.css, plain CSS (recommended); "tailwind": Tailwind classes in Name.styles.ts.']);
     expect(await styles(asked)).toBe('tailwind');
     // Saved: a later init doesn't ask again.
-    await init(asked, { confirm: async (question) => (questions.push(question), false) });
+    await init(asked, { select: choosing('css-modules', questions) });
     expect(aboutStyles()).toHaveLength(1);
 
     const declined = await withTailwind();
-    await init(declined, { appFiles: 'root', confirm: async () => false });
+    await init(declined, { appFiles: 'root', select: choosing('css-modules') });
     expect(await styles(declined)).toBe('css-modules');
   }, 20_000);
+
+  it('asks nothing about the library without the commands', async () => {
+    const questions: string[] = [];
+    const checkOnly = await withTailwind();
+    await runInit(checkOnly, { select: choosing('tailwind', questions) });
+    expect(questions.filter((question) => question.startsWith('Tailwind'))).toEqual([]);
+    expect(JSON.parse(await read(checkOnly, CONFIG_FILE))).not.toHaveProperty('styles');
+  });
 
   it('uses CSS Modules when nobody can be asked, saying how to choose Tailwind; --styles decides it', async () => {
     const quiet = await withTailwind();
@@ -359,6 +376,18 @@ describe('runInit styles detection', () => {
     await init(plain, { appFiles: 'root' });
     expect(JSON.parse(await read(plain, CONFIG_FILE))).not.toHaveProperty('styles');
   });
+});
+
+describe('runInit reads the config once', () => {
+  it('reads the file for its values, then only to write what the steps decided', async () => {
+    const root = await createProject({ ...VITE_PROJECT, [CONFIG_FILE]: JSON.stringify({ framework: 'vite', layoutComponents: { html: ['div'] } }) });
+    const read = vi.spyOn(ChangeSet.prototype, 'read');
+
+    await init(root, { appFiles: 'root' });
+
+    expect(read.mock.calls.filter(([file]) => file === CONFIG_FILE)).toHaveLength(1);
+    read.mockRestore();
+  }, 20_000);
 });
 
 describe('runInit with an existing config', () => {

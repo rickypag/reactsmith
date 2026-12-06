@@ -1,5 +1,5 @@
-import { CONFIG_FILE, STYLE_NAME_PLACEHOLDER } from '../../../shared/config/defaults.js';
-import type { StylePlacement } from '../../../shared/config/types.js';
+import { CONFIG_FILE, STYLE_NAME_PLACEHOLDER, TOOL_NAME } from '../../../shared/config/defaults.js';
+import type { StyleLibrary, StylePlacement } from '../../../shared/config/types.js';
 import type { Issue } from '../../../shared/issues.js';
 import type { StylingChoice } from './styling-choice.js';
 
@@ -54,6 +54,33 @@ export function themeQuestion(current: string | undefined, _detected: string | u
   }
 
   return 'Which export is the theme of the app? Check warns about a name in a style that it does not have, such as \'primary.main\'.';
+}
+
+/** How to ask which library the commands write styles with. */
+export function stylesQuestion(): string {
+  return 'Tailwind is installed. How should the commands write styles? "css-modules": Name.module.css, plain CSS (recommended); "tailwind": Tailwind classes in Name.styles.ts.';
+}
+
+/** Why init stops when --styles asks for another library than the config's: existing styles are converted. */
+export function stylesConflict(current: StyleLibrary, requested: StyleLibrary): Issue {
+  return {
+    severity: 'error',
+    code: 'styles-conflict',
+    path: CONFIG_FILE,
+    message: `${CONFIG_FILE} already sets "styles" to "${current}", but "${requested}" was requested.`,
+    hint: `Existing styles are converted with "${TOOL_NAME} style convert --to ${requested}", which also updates the config.`,
+  };
+}
+
+/** What init says when it chose CSS Modules for a project that has Tailwind, without asking. */
+export function tailwindInstalledNote(): Issue {
+  return {
+    severity: 'warning',
+    code: 'styles-tailwind-installed',
+    path: CONFIG_FILE,
+    message: 'Tailwind is installed, but the styles are written as CSS Modules (Name.module.css): plain CSS, one rule per style.',
+    hint: `To write Tailwind classes instead, set "styles": "tailwind" in ${CONFIG_FILE} before any style is written.`,
+  };
 }
 
 /** Why init stops on a wrong "styling" when it can't ask for another. */
