@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import type { ResolvedConfig } from '../config/types.js';
-import { listFiles, toRelative } from '../files.js';
-import { isCodeFile } from '../imports/specifiers.js';
-import type { Issue } from '../issues.js';
-import { appRouterPath } from '../routes/app-router.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { listFiles, toRelative } from '../../../shared/files.js';
+import { isCodeFile } from '../../../shared/imports/specifiers.js';
+import type { Issue } from '../../../shared/issues.js';
+import { appRouterPath } from '../../../shared/routes/app-router.js';
 
 /** What creates a router in React Router: the factories, and the router components of declarative mode. */
 const ROUTER_FACTORIES = new Set(['createBrowserRouter', 'createHashRouter', 'createMemoryRouter', 'createStaticRouter']);

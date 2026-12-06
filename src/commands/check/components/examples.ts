@@ -9,6 +9,7 @@ export const codes = [
   'component-entry-invalid',
   'component-split-missing',
   'component-file-content',
+  'component-file-constant',
   'children-not-rendered',
   'component-content-imports-api',
   'component-type-barrel-content',
@@ -47,8 +48,23 @@ export const examples: RuleExample<keyof typeof sections>[] = [
       'src/features/docs/components/Toc/api/queries.ts': '',
       'src/components/buttons/PrimaryButton/PrimaryButton.tsx': "export const PrimaryButton: React.FC = () => null;",
       'src/components/buttons/PrimaryButton/index.ts': "export { PrimaryButton } from './PrimaryButton';",
+      'src/features/docs/views/SettingsView/components/SettingsForm/SettingsForm.tsx': "export const SettingsForm: React.FC = () => null;",
+      'src/features/docs/views/SettingsView/components/SettingsForm/index.ts': "export { SettingsForm } from './SettingsForm';",
     },
     issues: [],
+  },
+  {
+    section: 'files',
+    title: 'A component inside a view is checked like any other',
+    config,
+    tree: { 'src/features/docs/views/SettingsView/components/SettingsForm/SettingsForm.tsx': "export const SettingsForm: React.FC = () => null;" },
+    issues: [
+      {
+        issue: 'error component-entry-missing src/features/docs/views/SettingsView/components/SettingsForm',
+        message: 'Component folder "SettingsForm" has no index.ts.',
+        hint: `Add index.ts with "export { SettingsForm } from './SettingsForm';".`,
+      },
+    ],
   },
   {
     section: 'naming',
@@ -232,6 +248,26 @@ export const examples: RuleExample<keyof typeof sections>[] = [
       [`${card}/index.ts`]: "export { UserCard } from './UserCard';",
     },
     issues: [`error component-file-content ${card}/UserCard.tsx`],
+  },
+  {
+    section: 'content',
+    title: 'Styles written as a const in the component file, when the app keeps its styles there',
+    config: { ...config, styling: { placement: 'const' } },
+    tree: {
+      [`${card}/UserCard.tsx`]: "const styles = { root: 'card' };\n\nexport const UserCard: React.FC = () => <div className={styles.root} />;\n",
+      [`${card}/index.ts`]: "export { UserCard } from './UserCard';",
+    },
+    issues: [],
+  },
+  {
+    section: 'content',
+    title: 'Another constant in a component file, once the app has a styling standard',
+    config: { ...config, styling: { placement: 'const' } },
+    tree: {
+      [`${card}/UserCard.tsx`]: "const LIMIT = 3;\n\nexport const UserCard: React.FC = () => null;\n",
+      [`${card}/index.ts`]: "export { UserCard } from './UserCard';",
+    },
+    issues: [`warning component-file-constant ${card}/UserCard.tsx`],
   },
   {
     section: 'content',

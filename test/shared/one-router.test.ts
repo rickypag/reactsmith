@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 const router = { library: 'react-router', version: 7, mode: 'data' };
@@ -8,7 +8,7 @@ const ROUTES = "import type { RouteObject } from 'react-router';\n\nexport const
 
 async function routerIssues(tree: Record<string, string>) {
   const root = await createProject({ 'src/app/router.tsx': APP_ROUTER, 'src/features/docs/index.ts': "export { docsRoutes } from './routes';\n", 'src/features/docs/routes.tsx': ROUTES, ...tree }, { appFiles: 'app', router });
-  return (await checkStructure(root)).issues.filter((issue) => /router-outside|routes-file/.test(issue.code)).map((issue) => `${issue.code}: ${issue.message}`);
+  return (await runCheck(root)).issues.filter((issue) => /router-outside|routes-file/.test(issue.code)).map((issue) => `${issue.code}: ${issue.message}`);
 }
 
 describe('check: one router', () => {

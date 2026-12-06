@@ -3,7 +3,7 @@ import { stylePaletteCommand } from '../../src/commands/style/palette/command.js
 import { ChangeSet } from '../../src/shared/changes.js';
 import { assertValidConfig } from '../../src/shared/config/validate/assert-valid-config.js';
 import { readConfig } from '../../src/shared/config/read/read-config.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { DEFAULT_PALETTE, onColor, paletteContent, parseColor, readPalette } from '../../src/shared/styles/palette.js';
 import { colorsIssues, parseColors, planColors, tokenPath } from '../../src/shared/tokens/colors.js';
 import { createProject, exists, read } from '../helpers.js';
@@ -247,7 +247,7 @@ describe('style palette: moving an old palette.css', () => {
 });
 
 describe('check: the colors', () => {
-  const issuesOf = async (root: string) => (await checkStructure(root)).issues.filter((issue) => /color|palette/.test(issue.code)).map((issue) => `${issue.code} ${issue.path}`);
+  const issuesOf = async (root: string) => (await runCheck(root)).issues.filter((issue) => /color|palette/.test(issue.code)).map((issue) => `${issue.code} ${issue.path}`);
 
   it('reports colors the styles use that are not tokens, generated files out of date, and an old palette', async () => {
     const component = 'src/app/components/Card/Card.module.css';

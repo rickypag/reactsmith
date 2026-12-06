@@ -1,5 +1,5 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
 import { routeFolderIssues } from './route-folder-issues.js';
 
 /**

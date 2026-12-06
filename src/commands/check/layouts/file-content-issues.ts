@@ -1,10 +1,10 @@
 import ts from 'typescript';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { isNext } from '../../../framework/is-next.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { componentFileProblems } from '../../component-file.js';
-import type { UnitFile } from '../unit-files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { isNext } from '../../../shared/framework/is-next.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { componentFileProblems } from '../units/component-file.js';
+import type { UnitFile } from '../units/unit-files.js';
 import { partsOf } from './parts-of.js';
 
 /** Where the pages appear in a layout: React Router's <Outlet />, or in a Next.js app the children its layout.tsx passes in. */

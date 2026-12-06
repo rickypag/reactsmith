@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const file = 'src/app/components/TopBar/TopBar.tsx';
@@ -15,7 +15,7 @@ const LIMIT = { inlineStyleLimit: 3 };
 
 async function inlineIssues(jsx: string, config: object = {}) {
   const root = await createProject(topBar(jsx), { appFiles: 'app', ...config });
-  return (await checkStructure(root)).issues.filter((issue) => issue.code.startsWith('inline-style-')).map((issue) => `${issue.code}: ${issue.message}`);
+  return (await runCheck(root)).issues.filter((issue) => issue.code.startsWith('inline-style-')).map((issue) => `${issue.code}: ${issue.message}`);
 }
 
 describe('check: inline styling limit', () => {
@@ -52,7 +52,7 @@ describe('check: inline styling limit', () => {
 
   it('rejects an invalid limit in the config', async () => {
     const root = await createProject(topBar('<span>Hi</span>'), { appFiles: 'app', inlineStyleLimit: -1 });
-    expect((await checkStructure(root)).issues.map((issue) => issue.code)).toContain('config-invalid');
+    expect((await runCheck(root)).issues.map((issue) => issue.code)).toContain('config-invalid');
   });
 });
 

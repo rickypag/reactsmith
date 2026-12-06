@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 const file = 'src/app/components/TopBar/TopBar.tsx';
@@ -19,12 +19,12 @@ describe('check: plain links inside the app', () => {
       '      <a href={href}>Variable</a>',
     ].join('\n');
     const root = await createProject(TOP_BAR(links), { appFiles: 'app', router });
-    const warnings = (await checkStructure(root)).issues.filter((issue) => issue.code === 'plain-internal-link');
+    const warnings = (await runCheck(root)).issues.filter((issue) => issue.code === 'plain-internal-link');
     expect(warnings).toEqual([expect.objectContaining({ severity: 'warning', path: file, message: '<a href="/docs"> (line 4) links to a path of the site, so it reloads the whole page.' })]);
   });
 
   it('says nothing without a router', async () => {
     const root = await createProject(TOP_BAR('      <a href="/docs">Docs</a>'), { appFiles: 'app' });
-    expect((await checkStructure(root)).issues.filter((issue) => issue.code === 'plain-internal-link')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.code === 'plain-internal-link')).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { featureCreateCommand } from '../../src/commands/feature/create/command.js';
 import { layoutCreateCommand } from '../../src/commands/layout/create/command.js';
 import { viewCreateCommand } from '../../src/commands/view/create/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const config = { router: { library: 'react-router', version: 7, mode: 'data' }, appFiles: 'app' };
@@ -47,7 +47,7 @@ const TREE = {
 const create = (root: string, name: string | undefined, options: { feature?: string; topbar?: boolean; sidebar?: boolean } = {}) =>
   layoutCreateCommand.run({ cwd: root, args: { name }, options: { feature: options.feature, topbar: options.topbar ?? false, sidebar: options.sidebar ?? false, dryRun: false } });
 const codes = (result: { issues?: { code: string }[] }) => result.issues?.map((issue) => issue.code) ?? [];
-const errors = async (root: string) => (await checkStructure(root)).issues.filter((issue) => issue.severity === 'error').map((issue) => `${issue.code} ${issue.path}`);
+const errors = async (root: string) => (await runCheck(root)).issues.filter((issue) => issue.severity === 'error').map((issue) => `${issue.code} ${issue.path}`);
 
 describe('layout create: a feature layout', () => {
   it('wraps the feature\'s routes, keeping each route as written, and the project stays valid', async () => {
@@ -180,7 +180,7 @@ describe('feature create --layout', () => {
 describe('check: a nested layout repeating its parents', () => {
   const layoutFile = (name: string, parts: string[]) =>
     lines("import { Outlet } from 'react-router';", ...parts.map((part) => `import { ${part} } from '@/components/layout';`), '', `export const ${name}: React.FC = () => {`, `  return <div>${parts.map((part) => `<${part} />`).join('')}<Outlet /></div>;`, '};');
-  const repeats = async (root: string) => (await checkStructure(root)).issues.filter((issue) => issue.code === 'layout-repeats-parent').map((issue) => issue.message);
+  const repeats = async (root: string) => (await runCheck(root)).issues.filter((issue) => issue.code === 'layout-repeats-parent').map((issue) => issue.message);
 
   it('warns about a part an outer layout already renders: the root one, or the app layout a feature is mounted in', async () => {
     const tree = {

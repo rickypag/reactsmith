@@ -1,9 +1,9 @@
 import path from 'node:path';
 import ts from 'typescript';
-import { CONFIG_FILE, HTML_SOURCE } from '../config/defaults.js';
-import type { ResolvedConfig } from '../config/types.js';
-import type { Issue } from '../issues.js';
-import { createTextHolderClassifier } from '../layout/classify.js';
+import { CONFIG_FILE, HTML_SOURCE } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { createTextHolderClassifier } from '../../../shared/layout/classify.js';
 
 /** The element directly holding a JSX text, or undefined at the top of a fragment. */
 function holder(node: ts.JsxText): ts.JsxElement | undefined {

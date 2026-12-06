@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layoutCreateCommand } from '../../src/commands/layout/create/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const router = { library: 'react-router', version: 7, mode: 'data' };
@@ -39,7 +39,7 @@ async function createLayout(options: { topbar?: boolean; sidebar?: boolean; dryR
 
 /** Issues about layouts and components: the test projects are not complete apps otherwise. */
 async function structureIssues(root: string) {
-  return (await checkStructure(root)).issues.filter((issue) => /^(layout|component)-/.test(issue.code) && issue.code !== 'component-unused').map((issue) => `${issue.code} ${issue.path}`);
+  return (await runCheck(root)).issues.filter((issue) => /^(layout|component)-/.test(issue.code) && issue.code !== 'component-unused').map((issue) => `${issue.code} ${issue.path}`);
 }
 
 describe('layout create', () => {

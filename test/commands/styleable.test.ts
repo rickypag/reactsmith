@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { componentUpdateCommand } from '../../src/commands/component/update/command.js';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
 import { styleUpdateCommand } from '../../src/commands/style/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const lines = (...text: string[]) => `${text.join('\n')}\n`;
@@ -84,7 +84,7 @@ describe('styling a component from its parent', () => {
     );
     expect(await exists(root, 'src/types/styleable.ts')).toBe(true);
     expect(await read(root, 'src/utils/cx.ts')).toContain('export function cx(');
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('types a component without props React.FC<StyleableProps>, with no empty interface, and doesn\'t change a styleable one again', async () => {
@@ -109,7 +109,7 @@ describe('styling a component from its parent', () => {
     const back = await read(root, badge);
     expect(back).toContain('export const Badge: React.FC<StyleableProps> =');
     expect(back).not.toContain('interface BadgeProps');
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('follows a renamed prop in StyleableProps', async () => {
@@ -129,7 +129,7 @@ describe('styling a component from its parent', () => {
 describe('check: styling components', () => {
   const usage = (jsx: string) => ({ ...TREE, [topBar]: TREE[topBar]!.replace("<NavMenu label='Products' />", jsx) });
   const codes = async (tree: Record<string, string>) =>
-    (await checkStructure(await createProject(tree, { appFiles: 'app' }))).issues.map((issue) => issue.code).filter((code) => /styleable|inline-style/.test(code));
+    (await runCheck(await createProject(tree, { appFiles: 'app' }))).issues.map((issue) => issue.code).filter((code) => /styleable|inline-style/.test(code));
 
   it('reports inline styles and classes given to components that do not take them', async () => {
     expect(await codes(usage("<NavMenu label='Products' style={{ color: 'red' }} />"))).toEqual(['component-inline-style']);

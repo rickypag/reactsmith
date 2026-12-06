@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import { componentTypes } from '../../../components/scope.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
+import { componentTypes } from '../../../shared/components/scope.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
 
 /** The barrel of each type of shared components only re-exports the components of the type. */
 export async function typeBarrelIssues(root: string, config: ResolvedConfig): Promise<Issue[]> {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { styleConvertCommand } from '../../src/commands/style/convert/command.js';
 import { styleUpdateCommand } from '../../src/commands/style/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const dir = 'src/app/components/TopBar';
@@ -116,7 +116,7 @@ describe('style convert --to css-modules', () => {
     expect(result.issues?.map((issue) => issue.code)).toEqual(['style-classes-by-hand', 'styles-tailwind-still-imported']);
 
     // The project is valid, and the commands now write CSS.
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
     const update = await styleUpdateCommand.run({
       cwd: root,
       args: { target: `${id}#link` },

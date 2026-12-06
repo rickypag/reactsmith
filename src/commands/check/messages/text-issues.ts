@@ -1,9 +1,9 @@
 import ts from 'typescript';
-import { TOOL_NAME } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { listUnits } from '../../../tree/list-units.js';
-import { unitFiles } from '../unit-files.js';
+import { TOOL_NAME } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { listUnits } from '../../../shared/tree/list-units.js';
+import { unitFiles } from '../units/unit-files.js';
 
 /** Text a reader sees: it has a letter. Punctuation, numbers and symbols alone ("·", "→", "2027") need no translation. */
 const WORDS = /\p{L}/u;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { componentCreateCommand } from '../../src/commands/component/create/command.js';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const buttons = 'src/components/buttons';
@@ -38,7 +38,7 @@ describe('component create --type', () => {
 
     await create(root, 'IconButton', { type: 'buttons' });
     expect(await read(root, `${buttons}/index.ts`)).toContain("export type { PrimaryButtonProps } from './PrimaryButton';\nexport { IconButton } from './IconButton';\n");
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('refuses unknown types, more than one owner, and names used anywhere in the project', async () => {
@@ -90,7 +90,7 @@ describe('check: shared components', () => {
   async function issuesOf(tree: Record<string, string>) {
     const root = await createProject({ 'src/features/docs/index.ts': '', ...tree }, { appFiles: 'app' });
     const relevant = /component-type|shared-component|deep-import|component-name|view-import|barrel/;
-    return (await checkStructure(root)).issues.filter((issue) => relevant.test(issue.code)).map((issue) => `${issue.code}: ${issue.path}`);
+    return (await runCheck(root)).issues.filter((issue) => relevant.test(issue.code)).map((issue) => `${issue.code}: ${issue.path}`);
   }
   const BUTTONS = { ...component(buttons, 'PrimaryButton'), ...component(buttons, 'IconButton'), [`${buttons}/index.ts`]: "export { PrimaryButton } from './PrimaryButton';\nexport { IconButton } from './IconButton';\n" };
 
@@ -118,7 +118,7 @@ describe('check: shared components', () => {
 describe('check: names and views', () => {
   async function issuesOf(tree: Record<string, string>) {
     const root = await createProject({ 'src/features/docs/index.ts': '', ...tree }, { appFiles: 'app' });
-    return (await checkStructure(root)).issues.filter((issue) => /component-name|view-import/.test(issue.code)).map((issue) => `${issue.code}: ${issue.message}`);
+    return (await runCheck(root)).issues.filter((issue) => /component-name|view-import/.test(issue.code)).map((issue) => `${issue.code}: ${issue.message}`);
   }
 
   it('reports two importable components with the same name, but not two views', async () => {

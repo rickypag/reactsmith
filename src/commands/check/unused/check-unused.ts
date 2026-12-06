@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import { barrelExportsOf, importersOf, projectImports } from '../components/importers.js';
-import { projectComponents } from '../components/registry.js';
-import { STYLE_FILE_SUFFIXES } from '../config/defaults.js';
-import type { ResolvedConfig } from '../config/types.js';
-import { listFiles, toRelative } from '../files.js';
-import type { Issue } from '../issues.js';
+import { barrelExportsOf, importersOf, projectImports } from '../../../shared/components/importers.js';
+import { projectComponents } from '../../../shared/components/registry.js';
+import { STYLE_FILE_SUFFIXES } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { listFiles, toRelative } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
 
 const readOptional = (file: string) => readFile(file, 'utf8').catch(() => undefined);
 

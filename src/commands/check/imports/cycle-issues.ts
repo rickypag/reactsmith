@@ -1,14 +1,14 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { findFeatureCycles, type FeatureGraph } from '../../cycles.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { findFeatureCycles, type FeatureGraph } from '../../../shared/structure/cycles.js';
 
-/** Features that import each other in a loop, which keeps them from being understood or removed one at a time. */
+/** Features that import each other in a loop: a design error, since both need something that belongs in a third place. */
 export function cycleIssues(config: ResolvedConfig, graph: FeatureGraph): Issue[] {
   return findFeatureCycles(graph).map((loop) => ({
-    severity: 'warning',
+    severity: 'error',
     code: 'feature-cycle',
     path: config.tree.features.path,
     message: `Features import each other in a loop: ${loop.join(' → ')}.`,
-    hint: 'Move what they share into a shared folder or a separate feature, merge them, or pass it in (e.g. as props) so only one side imports the other.',
+    hint: 'A loop means something both need is defined in each. Extract it into the shared components or a separate feature, so the loop disappears.',
   }));
 }

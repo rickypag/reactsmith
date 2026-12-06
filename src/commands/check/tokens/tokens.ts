@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { checkTokens as checkTokenKind } from '../../../tokens/engine.js';
-import { TOKEN_KINDS } from '../../../tokens/kinds.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { checkTokens as checkTokenKind } from '../../../shared/tokens/engine.js';
+import { TOKEN_KINDS } from '../../../shared/tokens/kinds.js';
 
 /**
  * Tokens: the colors, typography, spacing and radius of the project, each in its JSON file. Valid values and

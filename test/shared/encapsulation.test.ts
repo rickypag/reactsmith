@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 const sidebar = 'src/features/docs/components/Sidebar';
@@ -13,7 +13,7 @@ const COMPONENT = {
 /** The deep-import issues of a project with one more file, `importer`, holding `code`. */
 async function deepImports(importer: string, code: string, tree: Record<string, string> = COMPONENT) {
   const root = await createProject({ ...tree, [importer]: code }, { appFiles: 'app', alias: '@' });
-  return (await checkStructure(root)).issues.filter((issue) => issue.code.endsWith('-deep-import')).map((issue) => `${issue.code}: ${issue.message}`);
+  return (await runCheck(root)).issues.filter((issue) => issue.code.endsWith('-deep-import')).map((issue) => `${issue.code}: ${issue.message}`);
 }
 
 const view = 'src/features/docs/views/HomeView/HomeView.tsx';

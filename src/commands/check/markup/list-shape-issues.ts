@@ -1,7 +1,7 @@
 import ts from 'typescript';
-import { conditionShape, isConditionExpression } from '../elements/conditions.js';
-import { listShape, mapCall } from '../elements/lists.js';
-import type { Issue } from '../issues.js';
+import { conditionShape, isConditionExpression } from '../../../shared/elements/conditions.js';
+import { listShape, mapCall } from '../../../shared/elements/lists.js';
+import type { Issue } from '../../../shared/issues.js';
 
 const LIST_HINT = 'Write lists as {links.map((link) => <NavLink key={link.href} … />)}, e.g. with "element insert NavLink --each links --as link --key link.href".';
 const CONDITION_HINT = 'Write conditions as {open && <Nav />}, {open ? <A /> : <B />} or {label ?? <Placeholder />}, with a name as the test, e.g. with "element insert Nav --into … --if open".';

@@ -7,6 +7,7 @@ import { listFiles, toRelative } from '../files.js';
 import { findSpecifiers, isCodeFile, specifierPath } from '../imports/specifiers.js';
 import type { Issue } from '../issues.js';
 import type { FeatureGraph } from './cycles.js';
+import { VIEW_COMPONENTS_FOLDER } from '../tree/list-units.js';
 
 /**
  * Where a file or import target sits in the structure:
@@ -54,6 +55,8 @@ interface Unit {
   kind: 'component' | 'view' | 'layout' | CodeFolder;
   /** Its folder, relative to srcDir: "features/docs/components/Sidebar", or "utils" for the shared utils. */
   folder: string;
+  /** For a component private to a view, that view's folder. */
+  view?: string;
 }
 
 /** The folders of code shared through a barrel, at the top of srcDir and in each feature. */
@@ -87,7 +90,12 @@ function unitOf(relToSrc: string, config: ResolvedConfig): Unit | undefined {
   const [folderName, name] = [parts[at], parts[at + 1]];
   const kind = kinds.find(([candidate]) => candidate !== undefined && candidate === folderName)?.[1];
   if (!kind || !name || parts.length < at + 2) return codeFolderOf(relToSrc, config);
-  return { kind, folder: parts.slice(0, at + 2).join('/') };
+  const folder = parts.slice(0, at + 2).join('/');
+  // A component in the components/ folder of a view: private to that view.
+  if (kind === 'view' && parts[at + 2] === VIEW_COMPONENTS_FOLDER && parts.length >= at + 4) {
+    return { kind: 'component', folder: parts.slice(0, at + 4).join('/'), view: folder };
+  }
+  return { kind, folder };
 }
 
 /** Whether a file is a routes file: a feature's routes, or the app router. */
@@ -163,6 +171,18 @@ export function importIssues(config: ResolvedConfig, fileRelToSrc: string, fileR
         hint: `Import it from "${config.alias ? `${config.alias}/${typeFolder}` : typeFolder}", which offers the components of the type.`,
       });
     }
+  }
+
+  // A component of a view is private to it: no file outside the view imports it, not even through its entry point.
+  if (unit?.view && !`${fileRelToSrc}/`.startsWith(`${unit.view}/`)) {
+    const name = unit.folder.split('/').pop()!;
+    issues.push({
+      severity: 'error',
+      code: 'view-component-import',
+      path: fileRel,
+      message: `"${value}" imports "${name}", a component of the view "${unit.view.split('/').pop()}", from outside that view.`,
+      hint: "A view keeps its own components to itself. If another file needs it, move the component to the feature's components folder (or to the shared components) and import it from there.",
+    });
   }
 
   // A view is a page: only routes load it, by its folder.

@@ -1,6 +1,6 @@
 import ts from 'typescript';
-import type { ResolvedConfig } from '../config/types.js';
-import type { Issue } from '../issues.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
 
 /** The router link to use instead of a plain link, per router library. */
 const ROUTER_LINK: Record<string, string> = { 'react-router': 'NavLink' };

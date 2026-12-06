@@ -1,9 +1,9 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { listUnits } from '../../../tree/list-units.js';
-import { componentStyleIssues } from '../../component-styles.js';
-import { inlineStyleIssues } from '../../inline-styles.js';
-import { unitFiles } from '../unit-files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { listUnits } from '../../../shared/tree/list-units.js';
+import { componentStyleIssues } from './component-style-issues.js';
+import { inlineStyleIssues } from '../../../shared/structure/inline-styles.js';
+import { unitFiles } from '../units/unit-files.js';
 import { breakpointIssues } from './breakpoint-issues.js';
 
 /**

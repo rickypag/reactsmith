@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { listFiles, toRelative } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import { CODE_FOLDERS, type CodeFolder } from '../../imports.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { listFiles, toRelative } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { CODE_FOLDERS, type CodeFolder } from '../../../shared/structure/imports.js';
 
 /** Tests and stories are the dev's choice: no rules for them in v1. */
 const FREE_FILE = /\.(test|spec|stories)\.[cm]?[jt]sx?$/;

@@ -1,11 +1,11 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import { tableNestingIssues } from '../../../elements/table.js';
-import type { Issue } from '../../../issues.js';
-import { listUnits } from '../../../tree/list-units.js';
-import { plainLinkIssues } from '../../links.js';
-import { listShapeIssues } from '../../lists.js';
-import { textPlacementIssues } from '../../text.js';
-import { unitFiles } from '../unit-files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { tableNestingIssues } from '../../../shared/elements/table.js';
+import type { Issue } from '../../../shared/issues.js';
+import { listUnits } from '../../../shared/tree/list-units.js';
+import { plainLinkIssues } from './plain-link-issues.js';
+import { listShapeIssues } from './list-shape-issues.js';
+import { textPlacementIssues } from './text-placement-issues.js';
+import { unitFiles } from '../units/unit-files.js';
 
 /**
  * Markup: the JSX of every component, view and layout file. Text sits in a text element, lists and conditions have

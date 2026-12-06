@@ -26,12 +26,12 @@ describe('the skills', () => {
 describe('init and the skill', () => {
   it('adds the skill by default, and leaves it out with noSkills', async () => {
     const root = await createProject(VITE_PROJECT);
-    await runInit(root, { appFiles: 'app' });
+    await runInit(root, { appFiles: 'app', commands: true });
     expect(await read(root, `${skill}/SKILL.md`)).toBe(await shipped('SKILL.md'));
     expect(await read(root, `${skill}/commands.md`)).toBe(await shipped('commands.md'));
 
     const without = await createProject(VITE_PROJECT);
-    await runInit(without, { appFiles: 'app', noSkills: true });
+    await runInit(without, { appFiles: 'app', commands: true, noSkills: true });
     expect(await exists(without, skill)).toBe(false);
     expect(await exists(without, 'CLAUDE.md')).toBe(false);
   });
@@ -39,12 +39,12 @@ describe('init and the skill', () => {
   it('points to the skill in CLAUDE.md: its own block, which it keeps up to date and never forces back', async () => {
     const block = `<!-- reactsmith:start -->\n${(await readFile(new URL('../../skills/CLAUDE.md', import.meta.url), 'utf8')).trim()}\n<!-- reactsmith:end -->`;
     const root = await createProject(VITE_PROJECT);
-    await runInit(root, { appFiles: 'app' });
+    await runInit(root, { appFiles: 'app', commands: true });
     expect(await read(root, 'CLAUDE.md')).toBe(`${block}\n`);
 
     // In an existing CLAUDE.md, the block goes at the end; the rest stays the user's.
     const own = await createProject({ ...VITE_PROJECT, 'CLAUDE.md': '# My project\n\nUse pnpm.\n' });
-    await runInit(own, { appFiles: 'app' });
+    await runInit(own, { appFiles: 'app', commands: true });
     expect(await read(own, 'CLAUDE.md')).toBe(`# My project\n\nUse pnpm.\n\n${block}\n`);
 
     // An older block is replaced in place; one changed by hand is kept.
@@ -54,7 +54,7 @@ describe('init and the skill', () => {
     const data = JSON.parse(await readFile(manifest, 'utf8'));
     await writeFile(path.join(own, 'CLAUDE.md'), `# My project\n\n${older}\n\nMore notes.\n`);
     await writeFile(manifest, JSON.stringify({ ...data, claudeMd: createHash('sha256').update(older).digest('hex') }));
-    await runInit(own, { appFiles: 'app' });
+    await runInit(own, { appFiles: 'app', commands: true });
     expect(await read(own, 'CLAUDE.md')).toBe(`# My project\n\n${block}\n\nMore notes.\n`);
 
     // Line endings turned to CRLF (an editor, Git on Windows) are not a change by hand: a newer block still replaces
@@ -62,38 +62,38 @@ describe('init and the skill', () => {
     const olderCrlf = '<!-- reactsmith:start -->\r\nolder\r\n<!-- reactsmith:end -->';
     await writeFile(path.join(own, 'CLAUDE.md'), `# My project\r\n\r\n${olderCrlf}\r\n`);
     await writeFile(manifest, JSON.stringify({ ...data, claudeMd: createHash('sha256').update(olderCrlf.replace(/\r\n/g, '\n')).digest('hex') }));
-    await runInit(own, { appFiles: 'app' });
+    await runInit(own, { appFiles: 'app', commands: true });
     expect(await read(own, 'CLAUDE.md')).toBe(`# My project\r\n\r\n${block.replace(/\n/g, '\r\n')}\r\n`);
     await writeFile(manifest, JSON.stringify({ ...data, claudeMd: 'stale' }));
-    await runInit(own, { appFiles: 'app' });
+    await runInit(own, { appFiles: 'app', commands: true });
     expect(JSON.parse(await readFile(manifest, 'utf8')).claudeMd).toBe(createHash('sha256').update(block).digest('hex'));
 
     expect(block).toContain('**Logic is written by hand**');
     const edited = block.replace('**Logic is written by hand**', '**Logic is written by hand, in hooks**');
     await writeFile(path.join(own, 'CLAUDE.md'), `${edited}\n`);
-    expect(actions(await runInit(own, { appFiles: 'app' }))).toEqual([]);
+    expect(actions(await runInit(own, { appFiles: 'app', commands: true }))).toEqual([]);
     expect(await read(own, 'CLAUDE.md')).toBe(`${edited}\n`);
 
     // A block removed by hand stays removed.
     await writeFile(path.join(own, 'CLAUDE.md'), '# My project\n');
-    await runInit(own, { appFiles: 'app' });
+    await runInit(own, { appFiles: 'app', commands: true });
     expect(await read(own, 'CLAUDE.md')).toBe('# My project\n');
   }, 30_000);
 
   it('asks before adding it, and adds it when a later init is answered yes', async () => {
     const root = await createProject(VITE_PROJECT);
     const questions: string[] = [];
-    await runInit(root, { appFiles: 'app', confirm: async (question) => (questions.push(question), false) });
+    await runInit(root, { appFiles: 'app', commands: true, confirm: async (question) => (questions.push(question), false) });
     expect(questions).toEqual([`Add the ReactSmith skill for Claude Code to ${skill}, with a pointer to it in CLAUDE.md?`]);
     expect(await exists(root, skill)).toBe(false);
 
-    await runInit(root, { appFiles: 'app', confirm: async () => true });
+    await runInit(root, { appFiles: 'app', commands: true, confirm: async () => true });
     expect(await exists(root, `${skill}/SKILL.md`)).toBe(true);
   });
 
   it('brings its own files up to date without asking, and keeps the ones changed by hand', async () => {
     const root = await createProject(VITE_PROJECT);
-    await runInit(root, { appFiles: 'app' });
+    await runInit(root, { appFiles: 'app', commands: true });
     const manifest = path.join(root, skill, '.reactsmith.json');
     // An older version of ReactSmith wrote other content, recorded in the manifest; a file it shipped is gone now.
     const old = '# old\n';
@@ -105,14 +105,14 @@ describe('init and the skill', () => {
     await writeFile(path.join(root, skill, 'by-hand.md'), '# my own notes\n');
     await writeFile(manifest, JSON.stringify({ files: { ...files, 'reactsmith/commands.md': sha(old), 'reactsmith/retired.md': sha(old) } }));
 
-    const result = await runInit(root, { appFiles: 'app', confirm: async () => false });
+    const result = await runInit(root, { appFiles: 'app', commands: true, confirm: async () => false });
     expect(actions(result)).toEqual([`skip ${skill}/by-hand.md`, `update ${skill}/commands.md`, `delete ${skill}/retired.md`]);
     expect(await read(root, `${skill}/commands.md`)).toBe(await shipped('commands.md'));
     expect(await read(root, `${skill}/by-hand.md`)).toBe('# my own notes\n');
 
     // Deleting a kept file brings the current version back.
     await unlink(path.join(root, skill, 'by-hand.md'));
-    expect(actions(await runInit(root, { appFiles: 'app' }))).toEqual([`create ${skill}/by-hand.md`]);
-    expect(actions(await runInit(root, { appFiles: 'app' }))).toEqual([]);
+    expect(actions(await runInit(root, { appFiles: 'app', commands: true }))).toEqual([`create ${skill}/by-hand.md`]);
+    expect(actions(await runInit(root, { appFiles: 'app', commands: true }))).toEqual([]);
   });
 });

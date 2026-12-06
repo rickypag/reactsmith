@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { CONFIG_FILE } from '../../src/shared/config/defaults.js';
 import { createProject, VITE_TREE } from '../helpers.js';
 
 /** Component folder and file placement rules are left out: these tests use loose component files as fixtures (see components.test.ts). */
 async function check(tree: Record<string, string>, config: unknown = {}) {
   const root = await createProject(tree, config);
-  return (await checkStructure(root)).issues.filter((issue) => !issue.code.startsWith('component-') && issue.code !== 'file-misplaced');
+  return (await runCheck(root)).issues.filter((issue) => !issue.code.startsWith('component-') && issue.code !== 'file-misplaced');
 }
 
 function summary(issues: { severity: string; code: string; path?: string }[]): string[] {
@@ -16,7 +16,7 @@ function summary(issues: { severity: string; code: string; path?: string }[]): s
 describe('fresh Vite project', () => {
   it('also warns that the config is missing when there is none', async () => {
     const root = await createProject(VITE_TREE);
-    const { issues } = await checkStructure(root);
+    const { issues } = await runCheck(root);
     expect(summary(issues)).toEqual([`warning config-missing ${CONFIG_FILE}`, 'warning app-files-undecided src']);
   });
 });
@@ -189,7 +189,7 @@ describe('import rules', () => {
 });
 
 describe('feature cycles', () => {
-  it('warns when features import each other', async () => {
+  it('reports an error when features import each other', async () => {
     const tree = {
       'src/features/auth/index.ts': "export { Profile } from '@/features/users'",
       'src/features/users/index.ts': "export { Login } from '@/features/auth'",
@@ -197,7 +197,7 @@ describe('feature cycles', () => {
       'src/app/router.tsx': "import { d } from '@/features/dashboard'",
     };
     const issues = await check(tree, { appFiles: 'app' });
-    expect(summary(issues)).toEqual(['warning feature-cycle src/features']);
+    expect(summary(issues)).toEqual(['error feature-cycle src/features']);
     expect(issues[0]?.message).toBe('Features import each other in a loop: auth → users → auth.');
   });
 

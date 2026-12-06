@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
-import { componentFileProblems, viewEntryProblems } from '../../src/shared/structure/component-file.js';
+import { runCheck } from '../../src/commands/check/check.js';
+import { componentFileProblems, viewEntryProblems } from '../../src/commands/check/units/component-file.js';
 import { createProject } from '../helpers.js';
 
 describe('componentFileProblems', () => {
@@ -77,7 +77,7 @@ describe('check: views', () => {
 
   async function check(tree: Record<string, string>) {
     const root = await createProject(tree, config);
-    return (await checkStructure(root)).issues.map((issue) => `${issue.code} ${issue.path}`);
+    return (await runCheck(root)).issues.map((issue) => `${issue.code} ${issue.path}`);
   }
 
   it('accepts well-formed feature and app views, with styles and tests', async () => {

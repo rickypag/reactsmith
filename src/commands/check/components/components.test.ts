@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runRule, summary, testExamples } from '../../../../../test/rules.js';
+import { runRule, summary, testExamples } from '../../../../test/rules.js';
 import { checkComponents } from './components.js';
 import { codes, examples } from './examples.js';
 
@@ -20,6 +20,27 @@ describe('components', () => {
     ]);
   });
 
+  it('checks the components of the views of features and of the app', async () => {
+    const tree = {
+      'src/features/docs/views/SettingsView/components/Form/Form.tsx': "export const Form: React.FC = () => null;",
+      'src/app/views/NotFoundView/components/Hero/Hero.tsx': "export const Hero: React.FC = () => null;",
+    };
+
+    expect(summary(await run(tree))).toEqual([
+      'error component-entry-missing src/app/views/NotFoundView/components/Hero',
+      'error component-entry-missing src/features/docs/views/SettingsView/components/Form',
+    ]);
+  });
+
+  it('lets two views have a component with the same name', async () => {
+    const form = (view: string) => ({
+      [`src/features/docs/views/${view}/components/Form/Form.tsx`]: "export const Form: React.FC = () => null;",
+      [`src/features/docs/views/${view}/components/Form/index.ts`]: "export { Form } from './Form';",
+    });
+
+    expect(await run({ ...form('SettingsView'), ...form('ProfileView') })).toEqual([]);
+  });
+
   it('does not look inside a folder that is not PascalCase', async () => {
     expect(summary(await run({ 'src/app/components/user-card/hooks/': '' }))).toEqual(['error component-naming src/app/components/user-card']);
   });
@@ -38,6 +59,34 @@ describe('components', () => {
     const issues = await run(tree, { styles: 'tailwind' });
     expect(summary(issues)).toEqual([`error component-unexpected-file ${card}/UserCard.module.css`]);
     expect(issues[0]?.hint).toBe('Styles are tailwind ("styles" in reactsmith.config.json): each component file has its own, e.g. UserCard.styles.ts for UserCard.tsx.');
+  });
+
+  it('follows the style file of the styling standard', async () => {
+    const styling = { placement: 'file', file: '{Name}.scss' };
+    const tree = { ...CARD, [`${card}/UserCard.scss`]: '', [`${card}/UserCard.module.css`]: '' };
+    const issues = await run(tree, { styling });
+    expect(summary(issues)).toEqual([`error component-unexpected-file ${card}/UserCard.module.css`]);
+    expect(issues[0]?.hint).toBe('Styles are in "{Name}.scss" ("styling" in reactsmith.config.json): each component file has its own, e.g. UserCard.scss for UserCard.tsx.');
+  });
+
+  it('has no style file when the styles are consts of the component file', async () => {
+    const tree = { ...CARD, [`${card}/UserCard.module.css`]: '' };
+    const issues = await run(tree, { styling: { placement: 'const' } });
+    expect(summary(issues)).toEqual([`error component-unexpected-file ${card}/UserCard.module.css`]);
+    expect(issues[0]?.hint).toContain('Styles are written as consts in the component file');
+  });
+
+  it('allows the style consts of a component file, and warns about its other constants, with a styling standard only', async () => {
+    const text = "const styles = { root: 'a' };\nconst LIMIT = 3;\n\nexport const UserCard: React.FC = () => <div className={styles.root} />;\n";
+    const tree = { ...CARD, [`${card}/UserCard.tsx`]: text };
+    expect(summary(await run(tree, { styling: { placement: 'const' } }))).toEqual([`warning component-file-constant ${card}/UserCard.tsx`]);
+    expect(summary(await run(tree, { styling: { placement: 'file', file: '{Name}.module.css' } }))).toEqual([`warning component-file-constant ${card}/UserCard.tsx`]);
+    expect(summary(await run(tree))).toEqual([`error component-file-content ${card}/UserCard.tsx`]);
+  });
+
+  it('still refuses other code in a component file with a styling standard', async () => {
+    const tree = { ...CARD, [`${card}/UserCard.tsx`]: 'export const UserCard: React.FC = () => null;\nfunction initials() {}\n' };
+    expect(summary(await run(tree, { styling: { placement: 'const' } }))).toEqual([`error component-file-content ${card}/UserCard.tsx`]);
   });
 
   it('points stories to stories/', async () => {

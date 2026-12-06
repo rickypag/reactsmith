@@ -1,5 +1,5 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
 import { appIssues } from './app-issues.js';
 import { featureIssues } from './feature-issues.js';
 import { sharedComponentsIssues } from './shared-components-issues.js';

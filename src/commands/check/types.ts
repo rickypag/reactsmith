@@ -1,5 +1,24 @@
-import type { ResolvedConfig } from '../../config/types.js';
-import type { Issue } from '../../issues.js';
+import type { ResolvedConfig } from '../../shared/config/types.js';
+import type { Issue } from '../../shared/issues.js';
+
+/** What the rules share: the config, read once, and what the rules found so far. */
+export interface CheckContext {
+  root: string;
+
+  /** Whether the project has a config file. */
+  configFound: boolean;
+
+  /** Undefined when the file is wrong or corrupted: the rules don't run. */
+  config?: ResolvedConfig;
+
+  issues: Issue[];
+}
+
+export interface CheckResult {
+  root: string;
+  configFound: boolean;
+  issues: Issue[];
+}
 
 /** A rule of the check: what it reports for the project at `root`. */
 export type Rule = (root: string, config: ResolvedConfig) => Promise<Issue[]>;

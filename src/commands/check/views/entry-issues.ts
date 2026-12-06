@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { isNext } from '../../../framework/is-next.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { componentEntryProblems, viewEntryProblems } from '../../component-file.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { isNext } from '../../../shared/framework/is-next.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { componentEntryProblems, viewEntryProblems } from '../units/component-file.js';
 
 /**
  * The entry point only re-exports the view: as Component, which React Router's lazy routes load, with its loader if it

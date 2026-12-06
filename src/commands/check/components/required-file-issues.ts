@@ -1,5 +1,5 @@
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
 
 /** The component folder has its main file, named like the folder, and its entry point. */
 export function requiredFileIssues(unit: TreeUnit, files: Set<string>): Issue[] {

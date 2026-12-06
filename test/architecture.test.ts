@@ -21,8 +21,9 @@ function layerOf(relPath: string): string {
  * Who may import whom:
  * - core is the contract and depends on nothing
  * - shared holds the scripts
- * - a command uses core and shared, never another command or a host
- * - a host runs commands it is given, so it never imports them
+ * - a command uses core and shared, never another command or a host, except check: other commands run it on the code
+ *   they wrote, and so does the host that runs batches
+ * - a host runs commands it is given, so it never imports them, except check
  * - the entry file wires everything together
  */
 function isAllowed(from: string, to: string): boolean {
@@ -30,6 +31,7 @@ function isAllowed(from: string, to: string): boolean {
   if (from === 'core') return false;
   if (to === 'core') return true;
   if (from === 'registry') return to.startsWith('command:');
+  if (to === 'command:check') return from.startsWith('command:') || from.startsWith('host:');
   return to === 'shared';
 }
 
@@ -49,7 +51,10 @@ it('respects the dependency rules between core, shared, commands and hosts', asy
 });
 
 it('flags a forbidden import', () => {
-  expect(isAllowed('command:init', 'command:check')).toBe(false);
+  expect(isAllowed('command:init', 'command:component')).toBe(false);
+  expect(isAllowed('command:init', 'command:check')).toBe(true);
+  expect(isAllowed('host:cli', 'command:check')).toBe(true);
+  expect(isAllowed('shared', 'command:check')).toBe(false);
   expect(isAllowed('command:init', 'host:cli')).toBe(false);
   expect(isAllowed('host:cli', 'command:init')).toBe(false);
   expect(isAllowed('shared', 'command:init')).toBe(false);

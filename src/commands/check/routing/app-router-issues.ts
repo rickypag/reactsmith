@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { CONFIG_FILE } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { exists } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeFileRole } from '../../../tree/types.js';
+import { CONFIG_FILE } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { exists } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeFileRole } from '../../../shared/tree/types.js';
 
 /** The issue for each file of the app folder that the tree requires and the project lacks. */
 const MISSING: Partial<Record<TreeFileRole, (appRel: string, fileRel: string) => Issue>> = {

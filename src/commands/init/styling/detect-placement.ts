@@ -3,6 +3,7 @@ import ts from 'typescript';
 import { STYLE_NAME_PLACEHOLDER } from '../../../shared/config/defaults.js';
 import type { StylePlacement } from '../../../shared/config/types.js';
 import { listFiles, readOptional } from '../../../shared/files.js';
+import { referencedNames, STYLING_ATTRIBUTES, topLevelConsts } from '../../../shared/styles/style-consts.js';
 import type { InitContext } from '../types.js';
 
 export interface PlacementDetection {
@@ -12,9 +13,6 @@ export interface PlacementDetection {
   /** The most common name of the component style files in use. */
   file?: string;
 }
-
-/** The attributes that style an element, whatever the library. */
-const STYLING_ATTRIBUTES = ['className', 'class', 'style', 'sx', 'css'];
 
 const STYLESHEET = /\.(css|scss|sass|less)$/;
 
@@ -56,29 +54,6 @@ function styleImports(sourceFile: ts.SourceFile, component: string, siblings: Re
   }
 
   return { names, sideEffect };
-}
-
-/** The consts declared at the top of a file. */
-function topLevelConsts(sourceFile: ts.SourceFile): Set<string> {
-  const declarations = sourceFile.statements.filter(ts.isVariableStatement).flatMap((statement) => [...statement.declarationList.declarations]);
-
-  return new Set(declarations.filter((declaration) => ts.isIdentifier(declaration.name)).map((declaration) => declaration.name.getText(sourceFile)));
-}
-
-/** The variables a value reads: "cx(styles.root, active && styles.on)" → styles, active. Not the functions it calls. */
-function referencedNames(node: ts.Node): string[] {
-  if (ts.isIdentifier(node)) return [node.text];
-  if (ts.isPropertyAccessExpression(node)) return referencedNames(node.expression);
-  if (ts.isCallExpression(node)) return node.arguments.flatMap(referencedNames);
-  if (ts.isPropertyAssignment(node)) return referencedNames(node.initializer);
-  if (ts.isShorthandPropertyAssignment(node)) return [node.name.text];
-
-  const names: string[] = [];
-  ts.forEachChild(node, (child) => {
-    names.push(...referencedNames(child));
-  });
-
-  return names;
 }
 
 /** The styled attributes of a component file, by where their values come from. */

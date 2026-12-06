@@ -378,6 +378,16 @@ describe('runInit styles detection', () => {
   });
 });
 
+describe('runInit without the commands', () => {
+  it('installs no skill: it teaches the commands, which the project does not have', async () => {
+    const root = await createProject(VITE_PROJECT);
+    const result = await runInit(root, { appFiles: 'root' });
+
+    expect(result.actions.filter((action) => action.path.includes('.claude') || action.path === 'CLAUDE.md')).toEqual([]);
+    expect(await exists(root, '.claude')).toBe(false);
+  });
+});
+
 describe('runInit reads the config once', () => {
   it('reads the file for its values, then only to write what the steps decided', async () => {
     const root = await createProject({ ...VITE_PROJECT, [CONFIG_FILE]: JSON.stringify({ framework: 'vite', layoutComponents: { html: ['div'] } }) });

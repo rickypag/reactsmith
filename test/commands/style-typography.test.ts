@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { styleTypographyCommand } from '../../src/commands/style/typography/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const jsonPath = 'src/app/styles/tokens/typography.json';
@@ -84,7 +84,7 @@ describe('style typography', () => {
 });
 
 describe('check: the typography', () => {
-  const issuesOf = async (root: string) => (await checkStructure(root)).issues.filter((issue) => /font|typography/.test(issue.code)).map((issue) => `${issue.code} ${issue.path}`);
+  const issuesOf = async (root: string) => (await runCheck(root)).issues.filter((issue) => /font|typography/.test(issue.code)).map((issue) => `${issue.code} ${issue.path}`);
 
   it('reports variables the styles use that are not tokens, and fonts still in global.css', async () => {
     const component = 'src/app/components/Card/Card.module.css';

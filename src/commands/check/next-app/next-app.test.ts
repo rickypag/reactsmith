@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runRule, summary, testExamples } from '../../../../../test/rules.js';
+import { runRule, summary, testExamples } from '../../../../test/rules.js';
 import { checkNextApp } from './next-app.js';
 import { codes, examples } from './examples.js';
 

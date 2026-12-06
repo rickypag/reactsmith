@@ -4,7 +4,7 @@ import { constantRemoveCommand } from '../../src/commands/constant/remove/comman
 import { constantUpdateCommand } from '../../src/commands/constant/update/command.js';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
 import { toLiteral } from '../../src/shared/constants/literal.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const lines = (...text: string[]) => `${text.join('\n')}\n`;
@@ -73,7 +73,7 @@ describe('constant create', () => {
     expect(first.actions).toEqual([{ type: 'create', path: 'src/app/constants.ts', message: 'constants, with "SITE_NAME"' }]);
     await create(root, 'PAGE_SIZE', { app: true, value: '20' });
     expect(await read(root, 'src/app/constants.ts')).toBe("export const SITE_NAME = 'Apollo Docs';\n\nexport const PAGE_SIZE = 20;\n");
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('writes to a feature or a component, and reads the value from a file', async () => {
@@ -167,7 +167,7 @@ describe('using constants', () => {
     const text = await read(root, `${SIDEBAR}/Sidebar.tsx`);
     expect(text).toContain("import { PAGES } from '../../constants';");
     expect(text).toContain('{PAGES.map((page) => <SidebarLink key={page.href} {...page} />)}');
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('prefers the nearest constants file, and adds to an existing import of it', async () => {
@@ -221,7 +221,7 @@ describe('check: constants files', () => {
       },
       { appFiles: 'app' },
     );
-    const messages = (await checkStructure(root)).issues.filter((issue) => issue.code === 'constants-file-content').map((issue) => issue.message);
+    const messages = (await runCheck(root)).issues.filter((issue) => issue.code === 'constants-file-content').map((issue) => issue.message);
     expect(messages).toEqual([
       'Line 1 is not an exported constant: a constants file only holds "export const NAME = …".',
       'The constant "NOW" (line 3) is not plain data: only strings, numbers, booleans, null, arrays and objects.',
@@ -265,7 +265,7 @@ describe('constant --type', () => {
       const text = await read(root, 'src/app/constants.ts');
       expect(text).toContain("import type { Plan } from '@/types';");
       expect(text).toContain("export const CARDS: Plan[] = [{ title: 'Pro', tone: 'brand' }];");
-      expect((await checkStructure(root)).issues.filter((issue) => issue.code === 'constants-file-content')).toEqual([]);
+      expect((await runCheck(root)).issues.filter((issue) => issue.code === 'constants-file-content')).toEqual([]);
     }), 60_000);
 
   it('refuses a value that is not of the type, or a type the project does not have', () =>

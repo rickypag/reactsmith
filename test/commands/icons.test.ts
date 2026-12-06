@@ -3,7 +3,7 @@ import { elementInsertCommand } from '../../src/commands/element/insert/command.
 import { runInit } from '../../src/commands/init/init.js';
 import { CONFIG_FILE } from '../../src/shared/config/defaults.js';
 import { iconComponentName } from '../../src/shared/icons/library.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read, VITE_PROJECT } from '../helpers.js';
 
 /** A stand-in for lucide-react: each icon is exported three times, as the real package does. */
@@ -113,7 +113,7 @@ describe('icons in init and check', () => {
 
   it('reports icons imported without the Icon suffix', async () => {
     const root = await createProject({ 'src/app/components/Nav/Nav.tsx': "import { MenuIcon, Search, LucideUser as U } from 'lucide-react';\nimport type { LucideProps } from 'lucide-react';\n" }, config);
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'icon-name');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'icon-name');
     expect(issues.map((issue) => issue.message)).toEqual([
       '"Search" is imported from lucide-react without the Icon suffix.',
       '"LucideUser" is imported from lucide-react without the Icon suffix.',
@@ -127,7 +127,7 @@ describe('icons in init and check', () => {
       },
       config,
     );
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'icon-library-mixed');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'icon-library-mixed');
     expect(issues.map((issue) => `${issue.severity} ${issue.message}`)).toEqual([
       'error "@mui/icons-material/GitHub" is another icon library, but the project uses lucide-react.',
       'error "react-icons/fa" is another icon library, but the project uses lucide-react.',

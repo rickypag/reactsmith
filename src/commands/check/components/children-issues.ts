@@ -1,7 +1,7 @@
 import ts from 'typescript';
-import { componentFunction } from '../elements/tree.js';
-import type { Issue } from '../issues.js';
-import { declaresChildren } from '../layout/classify.js';
+import { componentFunction } from '../../../shared/elements/tree.js';
+import type { Issue } from '../../../shared/issues.js';
+import { declaresChildren } from '../../../shared/layout/classify.js';
 
 /**
  * Warns about a component whose props declare children but which never renders them: whatever a parent puts inside

@@ -1,8 +1,8 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { checkRepeatedShell } from '../../layout-chain.js';
-import { checkRouteTargets } from '../../route-targets.js';
-import { checkRouter } from '../../router.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { checkRepeatedShell } from './check-repeated-shell.js';
+import { checkRouteTargets } from './check-route-targets.js';
+import { checkRouter } from './check-router.js';
 import { appRouterIssues } from './app-router-issues.js';
 import { featureRoutesIssues } from './feature-routes-issues.js';
 

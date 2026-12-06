@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { componentCreateCommand } from '../../src/commands/component/create/command.js';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
 import { elementUpdateCommand } from '../../src/commands/element/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const file = 'src/app/components/TopBar/TopBar.tsx';
@@ -105,7 +105,7 @@ describe('interactive elements', () => {
     expect((await insertInto(root, 'span', { into: `${id}/a`, text: 'APOLLO' })).issues).toEqual([]);
     expect((await insertInto(root, 'span', { into: `${id}/a`, text: 'DOCS' })).issues).toEqual([]);
     expect(await read(root, file)).toContain('<a href="/">\n        <span>APOLLO</span>\n        <span>DOCS</span>\n      </a>');
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('include the router links, imported from the router', async () => {

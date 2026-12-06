@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { componentEntryProblems } from '../../component-file.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { componentEntryProblems } from '../units/component-file.js';
 
 /** The entry point only re-exports the component and, if needed, its props type: the component is a black box. */
 export async function entryIssues(root: string, unit: TreeUnit): Promise<Issue[]> {

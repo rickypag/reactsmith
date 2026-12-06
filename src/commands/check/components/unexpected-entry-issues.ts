@@ -1,10 +1,10 @@
 import type { Dirent } from 'node:fs';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { API_FOLDER } from '../../api.js';
-import { styleFileOf, unitEntryIssues } from '../unit-entries.js';
-import { unitComponents } from '../unit-files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { API_FOLDER } from '../units/api.js';
+import { styleFilesOf, unitEntryIssues } from '../units/unit-entries.js';
+import { unitComponents } from '../units/unit-files.js';
 
 /** Files a component folder may hold besides its component files and their styles. */
 const COMPONENT_EXTRA_FILES = ['index.ts', 'types.ts', 'utils.ts', 'constants.ts'] as const;
@@ -15,7 +15,7 @@ const COMPONENT_EXTRA_FILES = ['index.ts', 'types.ts', 'utils.ts', 'constants.ts
  */
 export function unexpectedEntryIssues(config: ResolvedConfig, unit: TreeUnit, entries: Dirent[], files: Set<string>): Issue[] {
   const components = unitComponents(unit).map((component) => `${component}.tsx`);
-  const styles = components.filter((file) => files.has(file)).map((file) => styleFileOf(config, file));
+  const styles = components.filter((file) => files.has(file)).flatMap((file) => styleFilesOf(config, file));
   return unitEntryIssues(config, unit, entries, {
     code: 'component-unexpected-file',
     files: [...components, ...styles, ...COMPONENT_EXTRA_FILES],

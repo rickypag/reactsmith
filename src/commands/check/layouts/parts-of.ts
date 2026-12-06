@@ -1,4 +1,4 @@
-import type { TreeUnit } from '../../../tree/types.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
 
 /**
  * Where the parts of a layout go: the components of its owner. With `article`, "the app components" (for a sentence

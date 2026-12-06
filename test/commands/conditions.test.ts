@@ -3,7 +3,7 @@ import { elementInsertCommand } from '../../src/commands/element/insert/command.
 import { elementRemoveCommand } from '../../src/commands/element/remove/command.js';
 import { idCommand } from '../../src/commands/id/command.js';
 import { styleUpdateCommand } from '../../src/commands/style/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const dir = 'src/app/components/Panel';
@@ -96,7 +96,7 @@ const insert = (root: string, tag: string, options: InsertOptions) =>
 
 const remove = (root: string, target: string, keepChildren = false) => elementRemoveCommand.run({ cwd: root, args: { target }, options: { keepChildren, dryRun: false } });
 const codes = (result: { issues?: { code: string }[] }) => result.issues?.map((issue) => issue.code) ?? [];
-const issuesOf = async (root: string, code: string) => (await checkStructure(root)).issues.filter((issue) => issue.code === code);
+const issuesOf = async (root: string, code: string) => (await runCheck(root)).issues.filter((issue) => issue.code === code);
 
 describe('conditions: ids', () => {
   it('addresses a condition by its test, and keeps the names of what it shows', async () => {
@@ -140,7 +140,7 @@ describe('conditions: check', () => {
   ])('accepts %s, and lists in conditions in their shape', async (condition) => {
     const text = PANEL.replace('({ open })', '({ open, label, items })').replace('      <h2 className={styles.title}>Panel</h2>', `      <h2 className={styles.title}>Panel</h2>\n      <div>${condition}</div>`);
     const root = await project(text.replace("import styles from './Panel.module.css';", "import styles from './Panel.module.css';\nimport { Item } from '../Item';"));
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'condition-shape-invalid' || issue.code === 'list-shape-invalid');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'condition-shape-invalid' || issue.code === 'list-shape-invalid');
     expect(issues).toEqual([]);
   });
 

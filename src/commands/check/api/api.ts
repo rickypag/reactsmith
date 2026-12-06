@@ -1,9 +1,9 @@
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import { listUnits } from '../../../tree/list-units.js';
-import { API_FOLDER, COMPONENT_API_FILES, VIEW_API_FILES } from '../../api.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { listUnits } from '../../../shared/tree/list-units.js';
+import { API_FOLDER, COMPONENT_API_FILES, VIEW_API_FILES } from '../units/api.js';
 import { fileMissingIssues } from './file-missing-issues.js';
 import { unexpectedEntryIssues } from './unexpected-entry-issues.js';
 

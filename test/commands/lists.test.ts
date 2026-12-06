@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
 import { elementRemoveCommand } from '../../src/commands/element/remove/command.js';
 import { idCommand } from '../../src/commands/id/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read, issuesOfUsedCode } from '../helpers.js';
 
 const components = 'src/app/components';
@@ -181,7 +181,7 @@ describe('check: list shape', () => {
   ])('reports %s', async (list, reason) => {
     const text = WITH_LIST.replace('{links.map((link) => <NavLink key={link.href} label={link.label} href={link.href} />)}', list);
     const root = await createProject({ ...TREE, [file]: text }, { appFiles: 'app' });
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'list-shape-invalid');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'list-shape-invalid');
     expect(issues).toHaveLength(1);
     expect(issues[0]!.message).toContain(reason);
   });

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 const dir = 'src/app/components/TopBar';
 const lines = (...text: string[]) => `${text.join('\n')}\n`;
 
-const unused = async (root: string, code: string) => (await checkStructure(root)).issues.filter((issue) => issue.code === code);
+const unused = async (root: string, code: string) => (await runCheck(root)).issues.filter((issue) => issue.code === code);
 
 const component = (folder: string, name: string) => ({
   [`${folder}/${name}/${name}.tsx`]: `export const ${name}: React.FC = () => <div />;\n`,

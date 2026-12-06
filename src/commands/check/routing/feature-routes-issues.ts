@@ -1,8 +1,8 @@
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { exists, readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeFileRole } from '../../../tree/types.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { exists, readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeFileRole } from '../../../shared/tree/types.js';
 
 /** The issue for each file of a feature that the tree requires and the feature lacks. */
 const MISSING: Partial<Record<TreeFileRole, (featureRel: string, feature: string, fileRel: string) => Issue>> = {

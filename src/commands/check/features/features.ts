@@ -1,8 +1,8 @@
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { exists, readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import { publicImport, scanImports } from '../../imports.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { exists, readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { publicImport, scanImports } from '../../../shared/structure/imports.js';
 
 /**
  * Features: each feature has its public API file, and something outside it uses it. Not this rule's: the folders

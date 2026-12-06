@@ -1,5 +1,5 @@
-import { CONSTANTS_FILE } from '../../../constants/files.js';
-import type { TreePlace } from '../../../tree/types.js';
+import { CONSTANTS_FILE } from '../../../shared/constants/files.js';
+import type { TreePlace } from '../../../shared/tree/types.js';
 
 /**
  * The files allowed directly in a place: its own files that sit at its top ("router.tsx", not "routing/router.tsx",

@@ -1,8 +1,8 @@
 import type { Dirent } from 'node:fs';
-import { CONFIG_FILE } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue, Severity } from '../../../issues.js';
-import type { TreePlace } from '../../../tree/types.js';
+import { CONFIG_FILE } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue, Severity } from '../../../shared/issues.js';
+import type { TreePlace } from '../../../shared/tree/types.js';
 
 /** The places of the tree, by the config key that lists their folders. */
 const PLACES = {
@@ -16,12 +16,14 @@ export type PlaceKey = keyof typeof PLACES;
 /** The folder names allowed in a place: its folders, and the first folder of a nested file ("routes" for "routes/index.tsx"). */
 function allowedNames(place: TreePlace): string[] {
   const fileFolders = place.files.filter((file) => file.path.includes('/')).map((file) => file.path.split('/')[0]!);
+
   return [...place.folders.map((folder) => folder.name), ...fileFolders];
 }
 
 /** Suggests the allowed name when a folder only differs by case, e.g. "Components" vs "components". */
 export function caseHint(name: string, allowed: string[]): string | undefined {
   const match = allowed.find((candidate) => candidate.toLowerCase() === name.toLowerCase());
+
   return match ? `Folder names are case-sensitive: rename it to "${match}".` : undefined;
 }
 
@@ -31,6 +33,7 @@ export function unknownFolders(config: ResolvedConfig, placeKey: PlaceKey, place
   const severity: Severity = config.unknownFolders === 'error' ? 'error' : 'warning';
   const allowed = allowedNames(place);
   const { code, where } = PLACES[placeKey];
+
   return entries
     .filter((entry) => entry.isDirectory() && !allowed.includes(entry.name))
     .map((entry) => ({

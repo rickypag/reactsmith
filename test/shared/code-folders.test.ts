@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 const lines = (...text: string[]) => `${text.join('\n')}\n`;
@@ -8,7 +8,7 @@ const lines = (...text: string[]) => `${text.join('\n')}\n`;
 async function issuesOf(tree: Record<string, string>) {
   const root = await createProject({ 'src/features/docs/index.ts': '', ...tree }, { appFiles: 'app', alias: '@' });
   const codes = /deep-import|barrel|types-runtime|hook-name|utils-uses-hook|code-folder/;
-  return (await checkStructure(root)).issues.filter((issue) => codes.test(issue.code)).map((issue) => `${issue.code}: ${issue.path}`);
+  return (await runCheck(root)).issues.filter((issue) => codes.test(issue.code)).map((issue) => `${issue.code}: ${issue.path}`);
 }
 
 const UTILS = {

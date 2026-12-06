@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { styleRadiusCommand } from '../../src/commands/style/radius/command.js';
 import { styleSpacingCommand } from '../../src/commands/style/spacing/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const tokens = 'src/app/styles/tokens';
@@ -71,10 +71,10 @@ describe('check: spacing and radius', () => {
     const root = await createProject({ [component]: '.root {\n  padding: var(--space-2) var(--space-10);\n  border-radius: var(--radius);\n}\n' }, { appFiles: 'app' });
     await run(styleSpacingCommand, root, {});
     await run(styleRadiusCommand, root, {});
-    const issues = (await checkStructure(root)).issues.filter((issue) => /space|radius/.test(issue.code)).map((issue) => `${issue.code} ${issue.message}`);
+    const issues = (await runCheck(root)).issues.filter((issue) => /space|radius/.test(issue.code)).map((issue) => `${issue.code} ${issue.message}`);
     expect(issues).toEqual(['space-unknown --space-10 is not in tokens/spacing.json.']);
 
     const old = await createProject({ [globalPath]: ':root {\n  --radius: 4px;\n}\n' }, { appFiles: 'app' });
-    expect((await checkStructure(old)).issues.filter((issue) => /legacy/.test(issue.code)).map((issue) => issue.code)).toEqual(['radius-legacy']);
+    expect((await runCheck(old)).issues.filter((issue) => /legacy/.test(issue.code)).map((issue) => issue.code)).toEqual(['radius-legacy']);
   });
 });

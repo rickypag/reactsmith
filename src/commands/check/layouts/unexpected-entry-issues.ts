@@ -1,8 +1,8 @@
 import type { Dirent } from 'node:fs';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { styleFileOf, unitEntryIssues } from '../unit-entries.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { styleFilesOf, unitEntryIssues } from '../units/unit-entries.js';
 import { partsOf } from './parts-of.js';
 
 /** The layout folder holds only the layout file, its style file, index.ts, and the folders tests/ and stories/. */
@@ -11,7 +11,7 @@ export function unexpectedEntryIssues(config: ResolvedConfig, unit: TreeUnit, en
   const parts = `Put the parts of the layout in ${partsOf(unit)}.`;
   return unitEntryIssues(config, unit, entries, {
     code: 'layout-unexpected-file',
-    files: [layoutFile, styleFileOf(config, layoutFile), 'index.ts'],
+    files: [layoutFile, ...styleFilesOf(config, layoutFile), 'index.ts'],
     folders: [],
     fileHint: `A layout folder holds ${layoutFile}, its style file and index.ts. ${parts}`,
     folderHint: parts,

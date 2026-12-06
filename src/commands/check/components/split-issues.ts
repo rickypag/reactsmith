@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { API_FOLDER, MUTATIONS_FILE, QUERIES_FILE } from '../../api.js';
-import { CONTENT_SUFFIX, SKELETON_SUFFIX } from '../unit-files.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { API_FOLDER, MUTATIONS_FILE, QUERIES_FILE } from '../units/api.js';
+import { CONTENT_SUFFIX, SKELETON_SUFFIX } from '../units/unit-files.js';
 
 /**
  * A component that loads or edits data is split: the main component (data, loading, errors), Content (the UI) and,

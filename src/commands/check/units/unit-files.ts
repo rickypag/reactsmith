@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { TreeUnit } from '../../tree/types.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
 
 /** The UI of a component that loads data: props in, JSX out. */
 export const CONTENT_SUFFIX = 'Content';

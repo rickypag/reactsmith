@@ -1,7 +1,10 @@
 import path from 'node:path';
 import type { ResolvedConfig } from '../config/types.js';
 import { readDir } from '../files.js';
-import type { TreeFolder, TreeUnit, UnitKind, UnitOwner } from './types.js';
+import type { TreeFolder, TreeUnit, UnitKind, UnitOwner, ViewHost } from './types.js';
+
+/** The folder of a view that holds the components only that view uses. */
+export const VIEW_COMPONENTS_FOLDER = 'components';
 
 /** The kind of unit a folder holds, by its `holds`. */
 const UNIT_KINDS: Partial<Record<TreeFolder['holds'], UnitKind>> = { components: 'component', views: 'view', layouts: 'layout' };
@@ -16,12 +19,26 @@ async function unitsIn(root: string, kind: UnitKind, owner: UnitOwner, dirRel: s
   return (await subfolders(root, dirRel)).map((name) => ({ kind, name, folderRel: `${dirRel}/${name}`, owner }));
 }
 
+/** The components inside each view: the folders in its components/ folder, private to that view. */
+async function viewComponents(root: string, views: TreeUnit[], host: ViewHost): Promise<TreeUnit[]> {
+  const units: TreeUnit[] = [];
+  for (const view of views) {
+    units.push(...(await unitsIn(root, 'component', { view: view.name, in: host }, `${view.folderRel}/${VIEW_COMPONENTS_FOLDER}`)));
+  }
+  return units;
+}
+
 /** The units of a place (the app or a feature): the folders in each of its folders of units, in tree order. */
 async function placeUnits(root: string, placeRel: string, folders: TreeFolder[], owner: UnitOwner): Promise<TreeUnit[]> {
   const units: TreeUnit[] = [];
   for (const folder of folders) {
     const kind = UNIT_KINDS[folder.holds];
-    if (kind) units.push(...(await unitsIn(root, kind, owner, `${placeRel}/${folder.name}`)));
+    if (!kind) continue;
+
+    const found = await unitsIn(root, kind, owner, `${placeRel}/${folder.name}`);
+    units.push(...found);
+
+    if (kind === 'view') units.push(...(await viewComponents(root, found, owner as ViewHost)));
   }
   return units;
 }

@@ -10,7 +10,9 @@ async function decideSkill({ changes, options }: InitContext): Promise<boolean> 
   return options.confirm(`Add the ReactSmith skill for Claude Code to ${SKILL_DIR}, with a pointer to it in CLAUDE.md?`);
 }
 
-/** The skill that teaches Claude Code about the project. */
+/** The skill that teaches Claude Code about the project: it teaches the commands, so only a project that has them. */
 export async function initSkills(context: InitContext): Promise<void> {
+  if (!context.config.commands) return;
+
   if (await decideSkill(context)) await planSkillInstall(context.changes);
 }

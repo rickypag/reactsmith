@@ -16,6 +16,7 @@ export const codes = [
   'feature-imports-app',
   'shared-imports-app',
   'shared-imports-feature',
+  'view-component-import',
   'feature-cycle',
 ] as const;
 
@@ -78,6 +79,38 @@ export const examples: RuleExample<keyof typeof sections>[] = [
     issues: [`error feature-deep-import ${main}`],
   },
   {
+    section: 'units',
+    title: 'Components of a view, used inside the view',
+    config,
+    tree: {
+      'src/features/docs/views/SettingsView/SettingsView.tsx': "import { Form } from './components/Form';\n",
+      'src/features/docs/views/SettingsView/components/Form/index.ts': "export { Form } from './Form';\n",
+      'src/features/docs/views/SettingsView/components/Form/Form.tsx': "import { Field } from '../Field';\n",
+      'src/features/docs/views/SettingsView/components/Field/index.ts': "export { Field } from './Field';\n",
+    },
+    issues: [],
+  },
+  {
+    section: 'units',
+    title: 'A file inside a component of a view, imported from the view',
+    config,
+    tree: { 'src/features/docs/views/SettingsView/SettingsView.tsx': "import { Form } from './components/Form/Form';\n" },
+    issues: ['error component-deep-import src/features/docs/views/SettingsView/SettingsView.tsx'],
+  },
+  {
+    section: 'units',
+    title: 'A component of a view, imported from outside the view',
+    config,
+    tree: { 'src/features/docs/components/Toc/Toc.tsx': "import { Form } from '../../views/SettingsView/components/Form';\n" },
+    issues: [
+      {
+        issue: 'error view-component-import src/features/docs/components/Toc/Toc.tsx',
+        message: '"../../views/SettingsView/components/Form" imports "Form", a component of the view "SettingsView", from outside that view.',
+        hint: "A view keeps its own components to itself. If another file needs it, move the component to the feature's components folder (or to the shared components) and import it from there.",
+      },
+    ],
+  },
+  {
     section: 'pages',
     title: 'A view imported by a component',
     config,
@@ -122,7 +155,7 @@ export const examples: RuleExample<keyof typeof sections>[] = [
     },
     issues: [
       {
-        issue: 'warning feature-cycle src/features',
+        issue: 'error feature-cycle src/features',
         message: 'Features import each other in a loop: blog → docs → blog.',
       },
     ],

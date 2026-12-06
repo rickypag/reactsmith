@@ -1,6 +1,6 @@
-import type { Issue } from '../../../issues.js';
-import { toPascalCase } from '../../../naming.js';
-import type { TreeUnit } from '../../../tree/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { toPascalCase } from '../../../shared/naming.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
 
 const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 

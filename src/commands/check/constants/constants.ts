@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { checkConstantsFiles } from '../../../constants/files.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
+import { checkConstantsFiles } from '../../../shared/constants/files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
 
 /**
  * Constants: every constants.ts (of a component, a feature or the app) only exports constants holding plain data.

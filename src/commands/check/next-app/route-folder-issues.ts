@@ -1,7 +1,7 @@
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
 import { isNextFile, isPrivateFolder } from './next-files.js';
 
 /** Where code found in Next's app folder belongs: a feature, the shared components, or a code folder. */

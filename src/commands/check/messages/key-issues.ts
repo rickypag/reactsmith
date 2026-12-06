@@ -1,8 +1,8 @@
-import { TOOL_NAME } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { allMessages, messagesFile, type Messages } from '../../../i18n/messages.js';
-import { isUsed, messageUsages } from '../../../i18n/usages.js';
-import type { Issue } from '../../../issues.js';
+import { TOOL_NAME } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { allMessages, messagesFile, type Messages } from '../../../shared/i18n/messages.js';
+import { isUsed, messageUsages } from '../../../shared/i18n/usages.js';
+import type { Issue } from '../../../shared/issues.js';
 
 /** At most this many keys are named in one issue; the count says the rest. */
 const LISTED = 5;

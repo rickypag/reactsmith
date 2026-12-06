@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read, issuesOfUsedCode } from '../helpers.js';
 
 const dir = 'src/app/components/TopBar';
@@ -241,7 +241,7 @@ describe('check: text placement', () => {
       },
       { appFiles: 'app' },
     );
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'text-outside-text-element');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'text-outside-text-element');
     expect(issues.map((issue) => issue.message)).toEqual([
       'Text "TopBar" is directly in <header> (line 2), but text belongs in a text element.',
       'Text "Hi" is directly in a fragment (line 1), but text belongs in a text element.',

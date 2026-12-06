@@ -1,8 +1,8 @@
 import type { Dirent } from 'node:fs';
-import { CONFIG_FILE, STYLE_FILE_SUFFIXES } from '../../config/defaults.js';
-import type { ResolvedConfig } from '../../config/types.js';
-import type { Issue } from '../../issues.js';
-import type { TreeUnit } from '../../tree/types.js';
+import { CONFIG_FILE, STYLE_FILE_SUFFIXES, STYLE_NAME_PLACEHOLDER } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
 
 /** Folders every unit folder may hold: tests and stories, with any content (v1 has no rules for them). */
 export const FREE_FOLDERS = ['tests', 'stories'] as const;
@@ -24,16 +24,29 @@ export interface UnitEntryPolicy {
   folderHint: string;
 }
 
-/** The style file of a unit file in the configured format: "UserCard.module.css" for "UserCard.tsx". */
-export function styleFileOf(config: ResolvedConfig, fileName: string): string {
-  return fileName.replace(/\.tsx$/, STYLE_FILE_SUFFIXES[config.styles]);
+/**
+ * The style files a unit file may have: the one named by the styling standard ("{Name}.scss" gives "UserCard.scss" for
+ * "UserCard.tsx"), none when the styles live in the component file, else the configured library's: "UserCard.module.css".
+ */
+export function styleFilesOf(config: ResolvedConfig, fileName: string): string[] {
+  const name = fileName.replace(/\.tsx$/, '');
+  const { styling } = config;
+
+  if (styling?.placement === 'file' && styling.file) return [styling.file.replace(STYLE_NAME_PLACEHOLDER, name)];
+
+  if (styling?.placement === 'const') return [];
+
+  return [`${name}${STYLE_FILE_SUFFIXES[config.styles]}`];
 }
 
 function fileHint(config: ResolvedConfig, unit: TreeUnit, fileName: string, policy: UnitEntryPolicy): string {
   if (TEST_FILE.test(fileName)) return `Move it to ${unit.folderRel}/tests/${fileName}.`;
   if (STORY_FILE.test(fileName)) return `Move it to ${unit.folderRel}/stories/${fileName}.`;
+  if (STYLE_FILE.test(fileName) && config.styling?.placement === 'const') {
+    return `Styles are written as consts in the component file ("styling.placement" in ${CONFIG_FILE}), so a ${unit.kind} folder has no style files.`;
+  }
   if (STYLE_FILE.test(fileName)) {
-    return `Styles are ${config.styles} ("styles" in ${CONFIG_FILE}): each ${unit.kind} file has its own, e.g. ${styleFileOf(config, `${unit.name}.tsx`)} for ${unit.name}.tsx.`;
+    return `Styles are ${config.styling?.placement === 'file' ? `in "${config.styling.file}"` : config.styles} ("${config.styling ? 'styling' : 'styles'}" in ${CONFIG_FILE}): each ${unit.kind} file has its own, e.g. ${styleFilesOf(config, `${unit.name}.tsx`)[0]} for ${unit.name}.tsx.`;
   }
   return policy.fileHint;
 }

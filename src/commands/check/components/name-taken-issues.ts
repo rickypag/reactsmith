@@ -1,6 +1,6 @@
-import { projectComponents } from '../../../components/registry.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
+import { projectComponents } from '../../../shared/components/registry.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
 
 /**
  * One name, one component: what the project imports by name is never ambiguous. Counts the components and the

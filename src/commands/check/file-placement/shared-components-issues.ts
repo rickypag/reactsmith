@@ -1,8 +1,8 @@
 import path from 'node:path';
-import { componentTypes } from '../../../components/scope.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
+import { componentTypes } from '../../../shared/components/scope.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
 import { baseName, misplacedFiles } from './misplaced-files.js';
 
 /**

@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { styleConstNames } from '../../../shared/styles/style-consts.js';
 
 function lineOf(sourceFile: ts.SourceFile, node: ts.Node): number {
   return sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
@@ -45,11 +46,36 @@ function isMemoCall(expression: ts.Expression): boolean {
   return ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === 'React' && callee.name.text === 'memo';
 }
 
+/** What `componentFileProblems` leaves to the caller. */
+export interface ComponentFileOptions {
+  /** Constants are not problems here: `componentFileConstants` lists them, for a softer rule. */
+  skipConstants?: boolean;
+}
+
+/** A constant of a component file besides the component, and whether it holds the file's styles. */
+export interface ComponentFileConstant {
+  name: string;
+  line: number;
+  isStyle: boolean;
+}
+
+/** The constants of a component file other than the component itself. */
+export function componentFileConstants(text: string, fileName: string, name: string): ComponentFileConstant[] {
+  const sourceFile = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const styles = styleConstNames(sourceFile);
+
+  return sourceFile.statements.filter(ts.isVariableStatement).flatMap((statement) =>
+    statement.declarationList.declarations
+      .filter((declaration): declaration is ts.VariableDeclaration & { name: ts.Identifier } => ts.isIdentifier(declaration.name) && declaration.name.text !== name)
+      .map((declaration) => ({ name: declaration.name.text, line: lineOf(sourceFile, declaration), isStyle: styles.has(declaration.name.text) })),
+  );
+}
+
 /**
  * Problems in a component file, which may only contain imports, the component `name`
  * (an exported arrow function typed React.FC, or wrapped in memo) and its `<name>Props` interface.
  */
-export function componentFileProblems(text: string, fileName: string, name: string): string[] {
+export function componentFileProblems(text: string, fileName: string, name: string, options: ComponentFileOptions = {}): string[] {
   const sourceFile = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const problems: string[] = [];
   const extras: string[] = [];
@@ -86,6 +112,8 @@ export function componentFileProblems(text: string, fileName: string, name: stri
       }
       continue;
     }
+
+    if (options.skipConstants && ts.isVariableStatement(statement)) continue;
 
     extras.push(`${describe(statement)} ${at}`);
   }

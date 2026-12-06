@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { listFiles, toRelative } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import { listUnits } from '../../../tree/list-units.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { unitComponents } from '../unit-files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { listFiles, toRelative } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { listUnits } from '../../../shared/tree/list-units.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { unitComponents } from '../units/unit-files.js';
 
 const CODE_FILE = /\.tsx?$/;
 

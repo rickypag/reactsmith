@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { componentCreateCommand } from '../../src/commands/component/create/command.js';
 import { componentRemoveCommand } from '../../src/commands/component/remove/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const buttons = 'src/components/buttons';
@@ -48,7 +48,7 @@ describe('component remove', () => {
 
     expect(codes(await remove(root, 'IconButton'))).toEqual([]);
     expect(await exists(root, buttons)).toBe(false);
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('refuses a component still imported, by its folder, its type barrel or for a type', async () => {

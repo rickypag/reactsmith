@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
 
 /** What may sit directly in a folder, and what to say about a file that may not. */
 export interface FilePolicy {

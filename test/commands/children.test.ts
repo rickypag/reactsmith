@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { componentCreateCommand } from '../../src/commands/component/create/command.js';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const lines = (...text: string[]) => `${text.join('\n')}\n`;
@@ -46,7 +46,7 @@ describe('components with children', () => {
         '};',
       ),
     );
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity !== 'warning' || issue.code === 'children-not-rendered')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity !== 'warning' || issue.code === 'children-not-rendered')).toEqual([]);
   });
 
   it('refuses children with --text, or on a root that holds no elements', async () => {
@@ -88,7 +88,7 @@ describe('check: children', () => {
     'src/components/cards/index.ts': "export { Card } from './Card';\n",
   });
   const codesOf = async (tree: Record<string, string>) =>
-    (await checkStructure(await createProject(tree, { appFiles: 'app' }))).issues.map((issue) => issue.code).filter((code) => /children|text-outside/.test(code));
+    (await runCheck(await createProject(tree, { appFiles: 'app' }))).issues.map((issue) => issue.code).filter((code) => /children|text-outside/.test(code));
 
   it('warns when children are declared but never rendered', async () => {
     expect(await codesOf(CARD('<div>{children}</div>'))).toEqual([]);

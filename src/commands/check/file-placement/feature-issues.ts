@@ -1,7 +1,7 @@
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
 import { misplacedFiles } from './misplaced-files.js';
 import { folderList, placeFiles } from './place-files.js';
 import { unitFolderIssues } from './unit-folder-issues.js';

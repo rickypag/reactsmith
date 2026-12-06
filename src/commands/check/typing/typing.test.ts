@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createProject } from '../../../../../test/helpers.js';
-import { testExamples } from '../../../../../test/rules.js';
-import { assertValidConfig } from '../../../config/validate/assert-valid-config.js';
-import { readConfig } from '../../../config/read/read-config.js';
+import { createProject } from '../../../../test/helpers.js';
+import { testExamples } from '../../../../test/rules.js';
+import { assertValidConfig } from '../../../shared/config/validate/assert-valid-config.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
 import { codes, examples } from './examples.js';
 import { checkTyping } from './typing.js';
 

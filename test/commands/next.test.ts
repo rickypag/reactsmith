@@ -6,7 +6,7 @@ import { runInit } from '../../src/commands/init/init.js';
 import { viewCreateCommand } from '../../src/commands/view/create/command.js';
 import { layoutCreateCommand } from '../../src/commands/layout/create/command.js';
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 /** A create-next-app project with the src/ folder. */
@@ -48,7 +48,7 @@ describe('a Next.js app', () => {
     expect(result.summary).toContain("src/app/docs/settings/page.tsx: import { SettingsView } from '@/features/docs';");
 
     await writePage(root, 'src/app/settings/page.tsx', "import { SettingsView } from '@/features/docs';\n\nexport default function Page() {\n  return <SettingsView />;\n}\n");
-    const { issues } = await checkStructure(root);
+    const { issues } = await runCheck(root);
     expect(issues).toEqual([]);
   });
 
@@ -78,7 +78,7 @@ describe('a Next.js app', () => {
     const root = await setUp();
     await viewCreateCommand.run({ cwd: root, args: { name: 'Settings' }, options: viewOptions });
     await writePage(root, 'src/app/settings/page.tsx', "import { SettingsView } from '@/features/docs/views/SettingsView';\n\nexport default function Page() {\n  return <SettingsView />;\n}\n");
-    const { issues } = await checkStructure(root);
+    const { issues } = await runCheck(root);
     expect(issues.map((issue) => `${issue.code} ${issue.path}`)).toEqual(['feature-deep-import src/app/settings/page.tsx']);
   });
 
@@ -137,7 +137,7 @@ describe('a Next.js app', () => {
       '',
     ].join('\n'));
     // The docs feature of setUp has no page yet.
-    expect((await checkStructure(root)).issues).toEqual([
+    expect((await runCheck(root)).issues).toEqual([
       expect.objectContaining({ code: 'feature-unused', hint: 'Use it (e.g. render one of its views from a page of src/app/) or remove it.' }),
     ]);
 
@@ -171,7 +171,7 @@ describe('a Next.js app', () => {
 
     await writePage(root, 'src/app/docs/layout.tsx', "import { DocsLayout } from '@/features/docs';\n\nexport default function Layout({ children }: { children: React.ReactNode }) {\n  return <DocsLayout>{children}</DocsLayout>;\n}\n");
     await writePage(root, 'src/app/docs/settings/page.tsx', "import { SettingsView } from '@/features/docs';\n\nexport default function Page() {\n  return <SettingsView />;\n}\n");
-    expect((await checkStructure(root)).issues).toEqual([]);
+    expect((await runCheck(root)).issues).toEqual([]);
   });
 
   it('reports a layout that does not render its children', async () => {
@@ -180,7 +180,7 @@ describe('a Next.js app', () => {
     const fileRel = 'src/shell/layouts/RootLayout/RootLayout.tsx';
     await writePage(root, fileRel, (await read(root, fileRel)).replace('{children}', ''));
     await writePage(root, 'src/app/layout.tsx', "import { RootLayout } from '@/shell/layouts/RootLayout';\n\nexport default function Layout({ children }: { children: React.ReactNode }) {\n  return <RootLayout>{children}</RootLayout>;\n}\n");
-    const issues = (await checkStructure(root)).issues;
+    const issues = (await runCheck(root)).issues;
     expect(issues.filter((issue) => issue.code === 'layout-outlet').map((issue) => issue.message)).toEqual([
       'Layout "RootLayout" renders {children} 0 times, but the pages need exactly one place.',
     ]);
@@ -190,7 +190,7 @@ describe('a Next.js app', () => {
     const root = await setUp();
     await viewCreateCommand.run({ cwd: root, args: { name: 'Settings' }, options: viewOptions });
     await writePage(root, 'src/utils/preview.ts', "export { SettingsView } from '@/features/docs';\n");
-    const { issues } = await checkStructure(root);
+    const { issues } = await runCheck(root);
     expect(issues.map((issue) => issue.code)).toContain('shared-imports-feature');
   });
 });

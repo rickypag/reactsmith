@@ -1,10 +1,10 @@
 import path from 'node:path';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { srcMissingIssue } from '../../app-files.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { srcMissingIssue } from '../../../shared/structure/app-files.js';
 import { appIssues } from './app-issues.js';
 import { featureIssues } from './feature-issues.js';
-import { readDir } from '../../../files.js';
+import { readDir } from '../../../shared/files.js';
 import { sharedComponentsIssues } from './shared-components-issues.js';
 import { srcIssues } from './src-issues.js';
 

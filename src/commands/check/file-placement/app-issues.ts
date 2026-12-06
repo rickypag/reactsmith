@@ -1,7 +1,7 @@
-import { CONFIG_FILE } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { APP_FILE_PATTERN } from '../../app-files.js';
+import { CONFIG_FILE } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { APP_FILE_PATTERN } from '../../../shared/structure/app-files.js';
 import { misplacedFiles } from './misplaced-files.js';
 import { folderList, placeFiles } from './place-files.js';
 import { unitFolderIssues } from './unit-folder-issues.js';

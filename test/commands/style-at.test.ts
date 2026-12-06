@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { styleTypographyCommand } from '../../src/commands/style/typography/command.js';
 import { styleUpdateCommand } from '../../src/commands/style/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const dir = 'src/app/components/TopBar';
@@ -94,7 +94,7 @@ describe('style update --at, with CSS Modules', () => {
     const root = await cssProject();
     const result = await run(root, `${id}#links`, { at: 'mobile', css: 'display: none' });
     expect(result.actions?.[0]?.message).toBe('style "links" (at mobile)');
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code.startsWith('breakpoint'));
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code.startsWith('breakpoint'));
     expect(issues).toEqual([]);
   });
 
@@ -130,7 +130,7 @@ describe('style update --at, with Tailwind', () => {
     expect(await read(root, 'src/app/styles/global.css')).toBe(
       '@import "tailwindcss";\n@import \'./tokens/colors.css\';\n@custom-variant mobile (@media (max-width: 767px));\n\n:root {\n  color-scheme: light dark;\n}\n',
     );
-    expect((await checkStructure(root)).issues.filter((issue) => issue.code.startsWith('breakpoint'))).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.code.startsWith('breakpoint'))).toEqual([]);
   });
 
   it('replaces the classes of the breakpoint, keeping the others', async () => {
@@ -165,7 +165,7 @@ describe('breakpoints and the size tokens', () => {
     expect(cssText.indexOf('@media (max-width: 1023px)')).toBeLessThan(cssText.indexOf('@media (max-width: 767px)'));
     expect(cssText).toContain('@media (max-width: 767px) {\n  :root {\n    --text-heading: 1.25rem;\n  }\n}');
     expect(JSON.parse(await read(root, 'src/app/styles/tokens/typography.json')).size.heading).toEqual({ desktop: '2rem', mobile: '1.25rem', tablet: '1.5rem' });
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('warn about a token file that still holds its own modes', async () => {
@@ -174,7 +174,7 @@ describe('breakpoints and the size tokens', () => {
     const jsonRel = 'src/app/styles/tokens/typography.json';
     const tree = JSON.parse(await read(root, jsonRel));
     await writeFile(path.join(root, jsonRel), JSON.stringify({ $modes: ['desktop', 'mobile'], $media: { mobile: '(max-width: 767px)' }, ...tree }, null, 2));
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'typography-modes-moved');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'typography-modes-moved');
     expect(issues).toHaveLength(1);
   });
 });

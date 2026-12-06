@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 const router = { library: 'react-router', version: 7, mode: 'data' };
@@ -33,7 +33,7 @@ const routes = (...entries: string[]) =>
 
 async function routeIssues(tree: Record<string, string>) {
   const root = await createProject({ ...TREE, ...tree }, { appFiles: 'app', alias: '@', router });
-  return (await checkStructure(root)).issues.filter((issue) => issue.code === 'route-not-a-view').map((issue) => issue.message);
+  return (await runCheck(root)).issues.filter((issue) => issue.code === 'route-not-a-view').map((issue) => issue.message);
 }
 
 describe('check: routes render views', () => {

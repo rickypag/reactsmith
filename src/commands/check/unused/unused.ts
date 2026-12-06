@@ -1,6 +1,6 @@
-import type { ResolvedConfig } from '../../../config/types.js';
-import type { Issue } from '../../../issues.js';
-import { checkUnused } from '../../unused.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { checkUnused } from './check-unused.js';
 
 /**
  * Unused: components nothing renders and styles nothing uses. Warnings: removing them is the dev's call. Not this

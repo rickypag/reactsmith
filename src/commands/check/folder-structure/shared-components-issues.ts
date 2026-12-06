@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { componentTypes } from '../../../components/scope.js';
-import { CONFIG_FILE } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { readDir } from '../../../files.js';
-import type { Issue, Severity } from '../../../issues.js';
+import { componentTypes } from '../../../shared/components/scope.js';
+import { CONFIG_FILE } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue, Severity } from '../../../shared/issues.js';
 import { caseHint } from './unknown-folders.js';
 
 /** A component folder name: "PrimaryButton". */
@@ -24,6 +24,7 @@ export async function sharedComponentsIssues(root: string, config: ResolvedConfi
     .filter((entry) => entry.isDirectory() && !types.includes(entry.name))
     .map((entry) => {
       const component = COMPONENT_NAME.test(entry.name) && !types.some((type) => type.toLowerCase() === entry.name.toLowerCase());
+
       return {
         severity,
         code: 'unknown-component-type',

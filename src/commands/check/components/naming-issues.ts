@@ -1,5 +1,5 @@
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
 
 /** A component folder name: "UserCard". */
 export const COMPONENT_NAME = /^[A-Z][A-Za-z0-9]*$/;

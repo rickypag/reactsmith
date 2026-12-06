@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { componentUpdateCommand } from '../../src/commands/component/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const lines = (...text: string[]) => `${text.join('\n')}\n`;
@@ -55,7 +55,7 @@ interface Move {
 const move = (root: string, target: string, to: Move) =>
   componentUpdateCommand.run({ cwd: root, args: { target }, options: { name: to.name, interface: undefined, removeInterface: undefined, renameInterface: undefined, default: undefined, feature: to.feature, app: to.app ?? false, type: to.type, dryRun: false } });
 const codes = (result: { issues?: { code: string }[] }) => result.issues?.map((issue) => issue.code);
-const errors = async (root: string) => (await checkStructure(root)).issues.filter((issue) => issue.severity === 'error');
+const errors = async (root: string) => (await runCheck(root)).issues.filter((issue) => issue.severity === 'error');
 
 describe('component update: moving to another owner', () => {
   it('moves a component with the components only it uses, and keeps the project valid', async () => {

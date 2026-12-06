@@ -1,10 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import type { ResolvedConfig } from '../config/types.js';
-import type { Issue } from '../issues.js';
-import { findExportedRoutesName } from '../routes/add.js';
-import { appRouterPath } from '../routes/app-router.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import { findExportedRoutesName } from '../../../shared/routes/add.js';
+import { appRouterPath } from '../../../shared/routes/app-router.js';
 
 const parse = (fileName: string, text: string) => ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const read = (file: string) => readFile(file, 'utf8').catch(() => undefined);

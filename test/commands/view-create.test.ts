@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { viewCreateCommand } from '../../src/commands/view/create/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, exists, read } from '../helpers.js';
 
 const router = { library: 'react-router', version: 7, mode: 'data' };
@@ -90,7 +90,7 @@ describe('view create', () => {
     expect(await read(root, 'src/features/docs/views/SettingsView/SettingsView.tsx')).toBe(
       ["import styles from './SettingsView.module.css';", '', 'export const SettingsView: React.FC = () => {', '  return <div className={styles.root} />;', '};', ''].join('\n'),
     );
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
     const tree = { ...DOCS, 'src/features/docs/routes.tsx': await read(root, 'src/features/docs/routes.tsx'), 'src/features/docs/views/SettingsView/SettingsView.tsx': '' };
     expect((await createView('Settings', { empty: true }, tree)).result.issues?.[0]?.message).toContain('--empty only comes with a new view');
   });
@@ -146,7 +146,7 @@ describe('view create', () => {
 
   it('produces files that pass check', async () => {
     const { root } = await createView('Settings', { loader: true });
-    const { issues } = await checkStructure(root);
+    const { issues } = await runCheck(root);
     expect(issues.filter((issue) => issue.code.startsWith('view-'))).toEqual([]);
   });
 

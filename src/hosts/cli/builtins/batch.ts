@@ -5,7 +5,7 @@ import { styleText } from 'node:util';
 import type { Command } from '../../../core/command.js';
 import type { CommandResult } from '../../../core/result.js';
 import type { Issue } from '../../../shared/issues.js';
-import { checkStructure } from '../../../shared/structure/check.js';
+import { runCheck } from '../../../commands/check/check.js';
 import { runSafely } from '../internal-error.js';
 import { parseCommandArgs, UsageError } from '../parse.js';
 import { renderResult } from '../render.js';
@@ -83,13 +83,13 @@ async function dryRun(cwd: string, planned: PlannedLine[]): Promise<{ results: L
     await cp(cwd, copy, { recursive: true, filter: (source) => !NOT_COPIED.has(path.basename(source)) || path.dirname(source) !== cwd });
     if (await lstat(path.join(cwd, 'node_modules')).catch(() => undefined)) await symlink(path.join(cwd, 'node_modules'), modules, 'junction');
     const key = (issue: Issue) => `${issue.code} ${issue.path ?? ''} ${issue.message}`;
-    const before = new Set((await checkStructure(copy)).issues.map(key));
+    const before = new Set((await runCheck(copy)).issues.map(key));
     const results: LineResult[] = [];
     for (const step of planned) {
       const result = await runSafely(step.command.name, () => step.command.run({ cwd: copy, args: step.args as never, options: { ...step.options, dryRun: false } as never }));
       results.push({ line: step.line, command: step.text, result });
     }
-    const added = (await checkStructure(copy)).issues.filter((issue) => !before.has(key(issue)));
+    const added = (await runCheck(copy)).issues.filter((issue) => !before.has(key(issue)));
     return { results, added };
   } finally {
     // The link first, so removing the copy never reaches the project's packages.

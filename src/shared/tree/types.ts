@@ -46,8 +46,11 @@ export interface FolderTree {
 
 export type UnitKind = 'component' | 'view' | 'layout';
 
-/** Whose a unit is: a feature's, the app's, or a type of shared components'. */
-export type UnitOwner = { feature: string } | { app: true } | { type: string };
+/** The place a view belongs to: a feature or the app. */
+export type ViewHost = { feature: string } | { app: true };
+
+/** Whose a unit is: a feature's, the app's, a type of shared components', or one view's (private to it). */
+export type UnitOwner = ViewHost | { type: string } | { view: string; in: ViewHost };
 
 /** A unit folder of the project: a component, view or layout, in its own folder. */
 export interface TreeUnit {

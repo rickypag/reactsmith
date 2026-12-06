@@ -1,6 +1,6 @@
-import type { Issue } from '../../../issues.js';
-import { componentFileProblems } from '../../component-file.js';
-import type { UnitFile } from '../unit-files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { componentFileProblems } from '../units/component-file.js';
+import type { UnitFile } from '../units/unit-files.js';
 
 const VIEW_FILE_HINT =
   'A view file holds only the view (an arrow function typed React.FC) and, if needed, its props interface. ' +

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { runRule, summary, testExamples } from '../../../../../test/rules.js';
-import { VITE_TREE } from '../../../../../test/helpers.js';
+import { runRule, summary, testExamples } from '../../../../test/rules.js';
+import { VITE_TREE } from '../../../../test/helpers.js';
 import { checkAppFiles } from './app-files.js';
 import { codes, examples } from './examples.js';
 

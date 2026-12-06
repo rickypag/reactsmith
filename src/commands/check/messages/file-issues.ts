@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { TOOL_NAME } from '../../../config/defaults.js';
-import type { I18nConfig } from '../../../config/types.js';
-import { listLocales, messagesFile, readMessages, type Messages } from '../../../i18n/messages.js';
-import { IssueError, type Issue } from '../../../issues.js';
+import { TOOL_NAME } from '../../../shared/config/defaults.js';
+import type { I18nConfig } from '../../../shared/config/types.js';
+import { listLocales, messagesFile, readMessages, type Messages } from '../../../shared/i18n/messages.js';
+import { IssueError, type Issue } from '../../../shared/issues.js';
 
 /**
  * The message files, read: each language's, by language. The default language must have its file; a file that is not

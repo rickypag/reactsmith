@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { componentEntryProblems } from '../../src/shared/structure/component-file.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { componentEntryProblems } from '../../src/commands/check/units/component-file.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject } from '../helpers.js';
 
 describe('componentEntryProblems', () => {
@@ -42,7 +42,7 @@ describe('check: component contents', () => {
 
   async function check(tree: Record<string, string>) {
     const root = await createProject({ ...BASE, ...tree }, { appFiles: 'root' });
-    return (await checkStructure(root)).issues.filter((issue) => issue.code !== 'component-unused').map((issue) => `${issue.code} ${issue.path}`);
+    return (await runCheck(root)).issues.filter((issue) => issue.code !== 'component-unused').map((issue) => `${issue.code} ${issue.path}`);
   }
 
   it('accepts a simple component, and one that loads data with all its files', async () => {

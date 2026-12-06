@@ -1,5 +1,5 @@
-import type { Issue } from '../../../issues.js';
-import type { TreeFolder } from '../../../tree/types.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeFolder } from '../../../shared/tree/types.js';
 import { baseName, misplacedFiles } from './misplaced-files.js';
 
 /** What a folder of units holds, by its `holds`, and the entry point a unit needs. */

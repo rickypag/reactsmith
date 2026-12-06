@@ -1,11 +1,11 @@
-import { CONFIG_FILE } from '../config/defaults.js';
-import { readConfig } from '../config/read/read-config.js';
-import type { ConfigFile } from '../config/read/types.js';
-import { applyDefaults } from '../config/apply-defaults/apply-defaults.js';
-import type { ResolvedConfig } from '../config/types.js';
-import { allIssues } from '../config/validate/helpers/all-issues.js';
-import { validateConfig } from '../config/validate/validate-config.js';
-import { hasErrors, IssueError, type Issue } from '../issues.js';
+import { CONFIG_FILE } from '../../../shared/config/defaults.js';
+import { readConfig } from '../../../shared/config/read/read-config.js';
+import type { ConfigFile } from '../../../shared/config/read/types.js';
+import { applyDefaults } from '../../../shared/config/apply-defaults/apply-defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { allIssues } from '../../../shared/config/validate/helpers/all-issues.js';
+import { validateConfig } from '../../../shared/config/validate/validate-config.js';
+import { hasErrors, IssueError, type Issue } from '../../../shared/issues.js';
 
 export interface CheckConfig {
   found: boolean;

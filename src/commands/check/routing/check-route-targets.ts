@@ -1,10 +1,10 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import type { ResolvedConfig } from '../config/types.js';
-import { listFiles, toRelative } from '../files.js';
-import { findSpecifiers, specifierPath } from '../imports/specifiers.js';
-import type { Issue } from '../issues.js';
-import { appRouterPath } from '../routes/app-router.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { listFiles, toRelative } from '../../../shared/files.js';
+import { findSpecifiers, specifierPath } from '../../../shared/imports/specifiers.js';
+import type { Issue } from '../../../shared/issues.js';
+import { appRouterPath } from '../../../shared/routes/app-router.js';
 
 const isFolder = (file: string) => stat(file).then((info) => info.isDirectory(), () => false);
 const isFile = (file: string) => stat(file).then((info) => info.isFile(), () => false);

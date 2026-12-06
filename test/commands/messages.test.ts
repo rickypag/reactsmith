@@ -4,7 +4,7 @@ import { elementUpdateCommand } from '../../src/commands/element/update/command.
 import { messagesCommand } from '../../src/commands/messages/command.js';
 import { runInit } from '../../src/commands/init/init.js';
 import { CONFIG_FILE } from '../../src/shared/config/defaults.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const dir = 'src/app/components/TopBar';
@@ -101,7 +101,7 @@ describe('element insert and update --message', () => {
     expect(text).toContain("const t = useTranslations('TopBar');");
     expect(text).toContain("<button className={styles.toggle} type='button' aria-label={t('menu')} title={t('close')} />");
     expect(text.split("useTranslations('TopBar')")).toHaveLength(2);
-    const { issues } = await checkStructure(root);
+    const { issues } = await runCheck(root);
     expect(issues.filter((issue) => issue.code.startsWith('message'))).toEqual([]);
   });
 
@@ -144,7 +144,7 @@ describe('messages --remove and check', () => {
     await messages(root, { set: 'TopBar.workshops=Workshops; TopBar.old=Old', locale: 'en' });
     await insert(root, 'a', `${id}#header`, { message: 'workshops' });
 
-    const issues = async () => (await checkStructure(root)).issues.filter((issue) => issue.code.startsWith('message') || issue.code === 'text-not-translated');
+    const issues = async () => (await runCheck(root)).issues.filter((issue) => issue.code.startsWith('message') || issue.code === 'text-not-translated');
     expect((await issues()).map((issue) => issue.code)).toEqual(['message-unused']);
 
     expect((await messages(root, { remove: 'TopBar.workshops' })).issues).toEqual([
@@ -173,7 +173,7 @@ describe('init and translations', () => {
 
   it("knows next-intl's setup folder, src/i18n", async () => {
     const root = await createProject({ ...TOP_BAR, 'src/i18n/routing.ts': 'export const routing = {};\n', 'messages/it.json': '{}\n' }, { appFiles: 'app', i18n });
-    const folders = (await checkStructure(root)).issues.filter((issue) => issue.path?.startsWith('src/i18n'));
+    const folders = (await runCheck(root)).issues.filter((issue) => issue.path?.startsWith('src/i18n'));
     expect(folders).toEqual([]);
   });
 

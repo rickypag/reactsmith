@@ -11,7 +11,7 @@ import { describeFile, outlineElements } from '../../../shared/elements/describe
 import { planElementInsert } from '../../../shared/elements/insert.js';
 import { planElementUpdate } from '../../../shared/elements/update.js';
 import { IssueError, type Issue } from '../../../shared/issues.js';
-import { checkStructure } from '../../../shared/structure/check.js';
+import { runCheck } from '../../check/check.js';
 import { parseCss, type StyleState } from '../../../shared/styles/declarations.js';
 import { parseGap, parsePadding, type FlexLayout, type RootStyle } from '../../../shared/styles/layout.js';
 import { planStyleUpdate } from '../../../shared/styles/update.js';
@@ -158,7 +158,7 @@ export async function runDraft(options: DraftRunOptions): Promise<CommandResult>
 
   const { replace } = options;
   // A replace only answers for the issues it adds: those the component's folder already had are not its own.
-  const before = replace ? new Set((await checkStructure(cwd)).issues.map(issueKey)) : new Set<string>();
+  const before = replace ? new Set((await runCheck(cwd)).issues.map(issueKey)) : new Set<string>();
   if (replace) time('check before');
 
   setJournal(journal);
@@ -259,7 +259,7 @@ async function finalChecks(cwd: string, fileRel: string, name: string, time: (la
     if (issues.length) return issues;
   }
   const folder = `${path.posix.dirname(fileRel)}/`;
-  const checked = await checkStructure(cwd);
+  const checked = await runCheck(cwd);
   time('check');
   issues.push(...checked.issues.filter((issue) => issue.path?.startsWith(folder) && !ALLOWED_CHECK_CODES.has(issue.code)));
   return issues;

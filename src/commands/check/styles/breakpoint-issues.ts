@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CONFIG_FILE, TOOL_NAME } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { listFiles, toRelative } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import { breakpointVariant, globalStylesPath } from '../../../styles/global.js';
-import { TOKENS_FOLDER } from '../../../tokens/engine.js';
+import { CONFIG_FILE, TOOL_NAME } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { listFiles, toRelative } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { breakpointVariant, globalStylesPath } from '../../../shared/styles/global.js';
+import { TOKENS_FOLDER } from '../../../shared/tokens/engine.js';
 
 /** A media query on the screen size: the ones the breakpoints are for. Print, motion or color scheme queries are not. */
 const SCREEN_QUERY = /\b(min-|max-)?(width|height)\s*:/;

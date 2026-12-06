@@ -1,6 +1,6 @@
 import { planConfigUpdate } from '../../../shared/config/write.js';
 import { hasErrors, IssueError } from '../../../shared/issues.js';
-import { checkStructure } from '../../../shared/structure/check.js';
+import { runCheck } from '../../check/check.js';
 import type { ChangeAction } from '../../../core/result.js';
 import type { InitContext, InitOptions, InitResult } from '../types.js';
 
@@ -20,7 +20,7 @@ export async function finishInit({ options, changes, updates, notes }: InitConte
   if (dryRun) return { ok: true, dryRun, actions: changes.actions, issues: notes };
 
   await changes.apply();
-  const { issues } = await checkStructure(changes.root);
+  const { issues } = await runCheck(changes.root);
 
   return { ok: !hasErrors(issues), dryRun, actions: changes.actions, issues: [...notes, ...issues] };
 }

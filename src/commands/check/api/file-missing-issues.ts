@@ -1,7 +1,7 @@
 import type { Dirent } from 'node:fs';
-import type { Issue } from '../../../issues.js';
-import type { TreeUnit } from '../../../tree/types.js';
-import { API_FOLDER } from '../../api.js';
+import type { Issue } from '../../../shared/issues.js';
+import type { TreeUnit } from '../../../shared/tree/types.js';
+import { API_FOLDER } from '../units/api.js';
 
 /** An api/ folder exists for its files: it holds at least one of them. */
 export function fileMissingIssues(unit: TreeUnit, entries: Dirent[], allowed: readonly string[]): Issue[] {

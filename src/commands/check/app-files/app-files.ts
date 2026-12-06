@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { CONFIG_FILE, TOOL_NAME } from '../../../config/defaults.js';
-import type { ResolvedConfig } from '../../../config/types.js';
-import { readDir } from '../../../files.js';
-import type { Issue } from '../../../issues.js';
-import { APP_FILE_PATTERN } from '../../app-files.js';
+import { CONFIG_FILE, TOOL_NAME } from '../../../shared/config/defaults.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { readDir } from '../../../shared/files.js';
+import type { Issue } from '../../../shared/issues.js';
+import { APP_FILE_PATTERN } from '../../../shared/structure/app-files.js';
 
 /**
  * App files: App.tsx, App.css… are where "appFiles" says, in the app folder or at the top of srcDir. Reports them at

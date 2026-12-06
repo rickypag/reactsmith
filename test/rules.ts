@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { assertValidConfig } from '../src/shared/config/validate/assert-valid-config.js';
 import { readConfig } from '../src/shared/config/read/read-config.js';
 import type { Issue } from '../src/shared/issues.js';
-import type { Rule, RuleExample } from '../src/shared/structure/rules/types.js';
+import type { Rule, RuleExample } from '../src/commands/check/types.js';
 import { createProject } from './helpers.js';
 
 /** Runs one rule on a temporary project made of `tree`, with `config` as its config file. */

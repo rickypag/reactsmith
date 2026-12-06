@@ -3,7 +3,7 @@ import { componentCreateCommand } from '../../src/commands/component/create/comm
 import { elementInsertCommand } from '../../src/commands/element/insert/command.js';
 import { elementUpdateCommand } from '../../src/commands/element/update/command.js';
 import { styleUpdateCommand } from '../../src/commands/style/update/command.js';
-import { checkStructure } from '../../src/shared/structure/check.js';
+import { runCheck } from '../../src/commands/check/check.js';
 import { createProject, read } from '../helpers.js';
 
 const dir = 'src/features/docs/components/PriceTable';
@@ -71,7 +71,7 @@ describe('tables', () => {
     expect(codes(await insert(root, 'tr', `${id}#rows`))).toEqual([]);
     expect(codes(await insert(root, 'strong', `${id}#plan`, { text: 'New' }))).toEqual([]);
     expect(await read(root, file)).toContain('<td>$0</td>');
-    expect((await checkStructure(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect((await runCheck(root)).issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('refuses what does not belong where it goes', async () => {
@@ -126,7 +126,7 @@ describe('tables', () => {
 
   it('reports content a table can not hold', async () => {
     const root = await project(PRICE_TABLE.replace('<td className={styles.plan}>Free</td>', '<span>Free</span>'));
-    const issues = (await checkStructure(root)).issues.filter((issue) => issue.code === 'table-content-invalid');
+    const issues = (await runCheck(root)).issues.filter((issue) => issue.code === 'table-content-invalid');
     expect(issues.map((issue) => issue.message)).toEqual(['<tr> holds only <td>, <th> (or components rendering them), not <span>. (line 14)']);
   });
 });

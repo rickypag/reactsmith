@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import type { ResolvedConfig } from '../config/types.js';
-import { componentFunction } from '../elements/tree.js';
-import { specifierPath } from '../imports/specifiers.js';
-import type { Issue } from '../issues.js';
-import { isStyleableComponent, STYLEABLE_INTERFACE, styleableFiles, styleablePropIn } from '../styles/styleable.js';
+import type { ResolvedConfig } from '../../../shared/config/types.js';
+import { componentFunction } from '../../../shared/elements/tree.js';
+import { specifierPath } from '../../../shared/imports/specifiers.js';
+import type { Issue } from '../../../shared/issues.js';
+import { isStyleableComponent, STYLEABLE_INTERFACE, styleableFiles, styleablePropIn } from '../../../shared/styles/styleable.js';
 
 const parse = (fileRel: string, text: string) => ts.createSourceFile(fileRel, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 
